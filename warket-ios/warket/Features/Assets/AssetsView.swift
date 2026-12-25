@@ -1,4 +1,6 @@
+import os
 import SwiftUI
+import UIKit
 
 /// Assets in one list, as a native List with full CRUD: add/edit/delete,
 /// search, tag filtering, and drag-reorder.
@@ -33,7 +35,10 @@ struct AssetsView: View {
         .searchable(text: $search, prompt: "Search assets")
         .toolbar { toolbarContent }
         .task(id: reloadToken) { await load() }
-        .refreshable { await load() }
+        // No pull to refresh, because of its wheel: coming back to the app brings what changed elsewhere.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task { await reloadQuietly() }
+        }
         .navigationDestination(for: Asset.self) { asset in
             AssetDetailView(asset: asset, repo: repo, readOnly: readOnly) { reloadToken = UUID() }
         }
@@ -44,15 +49,6 @@ struct AssetsView: View {
         .sheet(item: $editing) { asset in
             AssetEditorSheet(mode: .edit(asset)) { draft in try await updateAsset(asset, draft) }
         }
-        .confirmationDialog(
-            "Delete \u{201C}\(pendingDelete?.name ?? "")\u{201D}?",
-            isPresented: deletePresented,
-            titleVisibility: .visible,
-            presenting: pendingDelete
-        ) { asset in
-            Button("Delete Asset", role: .destructive) { Task { await delete(asset) } }
-            Button("Cancel", role: .cancel) {}
-        }
         .screenAlert($alert)
     }
 
@@ -62,7 +58,7 @@ struct AssetsView: View {
     private var content: some View {
         switch phase {
         case .loading:
-            ProgressView()
+            AssetsSkeleton()
 
         case .failed(let message):
             ContentUnavailableView {
@@ -87,17 +83,32 @@ struct AssetsView: View {
         }
     }
 
+    /// On each row, so that the question points at the one it would delete.
+    private func askingToDelete(_ asset: Asset, _ view: some View) -> some View {
+        view.confirmationDialog(
+            "Delete \u{201C}\(asset.name)\u{201D}?",
+            isPresented: Binding { pendingDelete?.id == asset.id } set: { if !$0 { pendingDelete = nil } },
+            titleVisibility: .visible
+        ) {
+            Button("Delete Asset", role: .destructive) { Task { await delete(asset) } }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
     private func assetList(_ filtered: [Asset]) -> some View {
         List {
             ForEach(filtered) { asset in
-                NavigationLink(value: asset) {
+                askingToDelete(asset, NavigationLink(value: asset) {
                     AssetRow(asset: asset)
-                }
+                })
+                .accessibilityIdentifier("assets.row")
                 .swipeActions(edge: .trailing) {
                     if !readOnly {
-                        Button(role: .destructive) { pendingDelete = asset } label: {
+                        // Red without the destructive role, which takes the row away before asking.
+                        Button { pendingDelete = asset } label: {
                             Label("Delete", systemImage: "trash")
                         }
+                        .tint(.red)
                         Button { editing = asset } label: {
                             Label("Edit", systemImage: "pencil")
                         }
@@ -108,6 +119,7 @@ struct AssetsView: View {
             .onMove(perform: (readOnly || isFiltered) ? nil : move)
         }
         .listStyle(.insetGrouped)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     @ViewBuilder
@@ -173,10 +185,6 @@ struct AssetsView: View {
         return result
     }
 
-    private var deletePresented: Binding<Bool> {
-        Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
-    }
-
     // MARK: - Actions
 
     private func load() async {
@@ -187,6 +195,16 @@ struct AssetsView: View {
             return // the screen closed or a newer load replaced this one
         } catch {
             phase = .failed(error.userMessage)
+        }
+    }
+
+    /// With assets on screen, a failure leaves them there. Without them it's a load like any other.
+    private func reloadQuietly() async {
+        guard phase == .loaded else { return await load() }
+        do {
+            assets = try await repo.fetchAssets(listId: list.id)
+        } catch {
+            Logger.api.error("Quiet reload of the assets failed: \(error.localizedDescription)")
         }
     }
 

@@ -71,7 +71,7 @@ private struct DeleteVaultSheet: View {
                 }
                 Section {
                     Button(role: .destructive) { confirming = true } label: {
-                        if deleting { ProgressView() } else { Text("Delete Vault") }
+                        Text(deleting ? "Deleting…" : "Delete Vault")
                     }
                     .disabled(deleting)
                 } footer: {

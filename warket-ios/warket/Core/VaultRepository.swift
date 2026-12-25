@@ -6,6 +6,7 @@ struct ListWithAssetCount: Identifiable, Hashable {
     let list: VaultList
     let assetCount: Int
     var id: String { list.id }
+    var countText: String { "\(assetCount) \(assetCount == 1 ? "asset" : "assets")" }
 }
 
 extension ListWithAssetCount: Decodable {

@@ -1,5 +1,6 @@
 import os
 import SwiftUI
+import UIKit
 
 /// User-selectable layout for the lists screen, persisted across launches.
 enum ListLayout: String {
@@ -12,6 +13,7 @@ enum ListLayout: String {
 struct ListsView: View {
     let access: VaultAccess
     @Environment(Session.self) private var session
+    @Environment(\.dynamicTypeSize) private var textSize
 
     @AppStorage("warket.listsLayout") private var layout: ListLayout = .list
 
@@ -36,11 +38,6 @@ struct ListsView: View {
 
     private enum Phase: Equatable { case loading, loaded, failed(String) }
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 12),
-        GridItem(.flexible(), spacing: 12),
-    ]
-
     init(access: VaultAccess) {
         self.access = access
         _repo = State(initialValue: VaultRepository(access: access))
@@ -55,7 +52,10 @@ struct ListsView: View {
         .searchable(text: $search, prompt: "Search lists & assets")
         .toolbar { toolbarContent }
         .task { await load() }
-        .refreshable { await load() }
+        // No pull to refresh, because of its wheel: coming back to the app brings what changed elsewhere.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task { await reloadQuietly() }
+        }
         .navigationDestination(for: VaultList.self) { list in
             assetsScreen(list)
         }
@@ -72,17 +72,6 @@ struct ListsView: View {
             }
             .presentationDetents([.medium, .large])
         }
-        .confirmationDialog(
-            "Delete \u{201C}\(pendingDelete?.list.name ?? "")\u{201D}?",
-            isPresented: deletePresented,
-            titleVisibility: .visible,
-            presenting: pendingDelete
-        ) { item in
-            Button("Delete List & \(item.assetCount) Asset\(item.assetCount == 1 ? "" : "s")", role: .destructive) {
-                Task { await delete(item) }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
         .vaultTransferActions($transferRequest, repo: repo) { await load() }
         .vaultAccountActions($accountPrompt, repo: repo)
         .screenAlert($alert)
@@ -94,7 +83,7 @@ struct ListsView: View {
     private var content: some View {
         switch phase {
         case .loading:
-            ProgressView()
+            ListsSkeleton(layout: layout)
 
         case .failed(let message):
             ContentUnavailableView {
@@ -136,17 +125,34 @@ struct ListsView: View {
         }
     }
 
+    /// On each row and tile, so that the question points at the one it would delete.
+    private func askingToDelete(_ item: ListWithAssetCount, _ view: some View) -> some View {
+        view.confirmationDialog(
+            "Delete \u{201C}\(item.list.name)\u{201D}?",
+            isPresented: Binding { pendingDelete?.id == item.id } set: { if !$0 { pendingDelete = nil } },
+            titleVisibility: .visible
+        ) {
+            Button("Delete List & \(item.assetCount) Asset\(item.assetCount == 1 ? "" : "s")", role: .destructive) {
+                Task { await delete(item) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
     private func listLayout(_ filtered: [ListWithAssetCount]) -> some View {
         List {
             ForEach(filtered) { item in
-                NavigationLink(value: item.list) {
+                askingToDelete(item, NavigationLink(value: item.list) {
                     ListRow(item: item)
-                }
+                })
+                .accessibilityIdentifier("lists.row")
                 .swipeActions(edge: .trailing) {
                     if !readOnly {
-                        Button(role: .destructive) { pendingDelete = item } label: {
+                        // Red without the destructive role, which takes the row away before asking.
+                        Button { pendingDelete = item } label: {
                             Label("Delete", systemImage: "trash")
                         }
+                        .tint(.red)
                         Button { editingList = item } label: {
                             Label("Edit", systemImage: "pencil")
                         }
@@ -157,22 +163,24 @@ struct ListsView: View {
             .onMove(perform: (readOnly || isFiltered) ? nil : move)
         }
         .listStyle(.insetGrouped)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private func gridLayout(_ filtered: [ListWithAssetCount]) -> some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 12) {
+            LazyVGrid(columns: ListCard.columns(for: textSize), spacing: 12) {
                 ForEach(filtered) { item in
                     let card = NavigationLink(value: item.list) {
                         ListCard(item: item)
                             .matchedTransitionSource(id: item.list.id, in: zoom)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("lists.card")
 
                     if readOnly {
                         card
                     } else {
-                        card.contextMenu {
+                        askingToDelete(item, card).contextMenu {
                             Button { editingList = item } label: { Label("Edit", systemImage: "pencil") }
                             Button(role: .destructive) { pendingDelete = item } label: { Label("Delete", systemImage: "trash") }
                         }
@@ -181,6 +189,7 @@ struct ListsView: View {
             }
             .padding(16)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .background(Color(.systemGroupedBackground))
     }
 
@@ -287,10 +296,6 @@ struct ListsView: View {
         return result
     }
 
-    private var deletePresented: Binding<Bool> {
-        Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
-    }
-
     // MARK: - Actions
 
     private func load() async {
@@ -309,6 +314,17 @@ struct ListsView: View {
             assetIndex = Dictionary(grouping: rows, by: \.listId)
         } catch {
             Logger.api.error("Search index failed to load: \(error.localizedDescription)")
+        }
+    }
+
+    /// With lists on screen, a failure leaves them there. Without them it's a load like any other.
+    private func reloadQuietly() async {
+        guard phase == .loaded else { return await load() }
+        do {
+            lists = try await repo.fetchLists()
+            assetIndex = Dictionary(grouping: try await repo.fetchAssetIndex(), by: \.listId)
+        } catch {
+            Logger.api.error("Quiet reload of the lists failed: \(error.localizedDescription)")
         }
     }
 

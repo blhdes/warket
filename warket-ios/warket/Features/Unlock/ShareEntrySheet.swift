@@ -18,9 +18,12 @@ struct ShareEntrySheet: View {
                         .autocorrectionDisabled()
                         .fontDesign(.monospaced)
                         .lineLimit(2...4)
+                        .accessibilityIdentifier("share.key")
                 } footer: {
                     if let shareError {
                         Text(shareError).foregroundStyle(.red)
+                    } else if resolvingShare {
+                        Text("Checking the key…")
                     } else {
                         Text("Paste a share key someone gave you. You'll see their vault but can't make changes.")
                     }
@@ -34,12 +37,8 @@ struct ShareEntrySheet: View {
                     Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if resolvingShare {
-                        ProgressView()
-                    } else {
-                        Button("Open", role: .confirm) { Task { await resolveShare() } }
-                            .disabled(!canOpenShare)
-                    }
+                    Button("Open", role: .confirm) { Task { await resolveShare() } }
+                        .disabled(!canOpenShare || resolvingShare)
                 }
             }
         }
