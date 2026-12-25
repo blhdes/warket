@@ -130,7 +130,7 @@ struct AssetDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(resource.title.isEmpty ? resource.url : resource.title)
                         .foregroundStyle(.primary)
-                        .lineLimit(textSize.isAccessibilitySize ? nil : 1)
+                        .lineLimit(textSize.isAccessibilitySize ? nil : 2)
                     // In a button `.secondary` is a pale teal, too faint to read.
                     Text(resource.url)
                         .font(.caption)

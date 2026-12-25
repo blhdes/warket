@@ -113,7 +113,7 @@ final class S11_LinkTitles: SandboxCase {
     }
 
     func test5_posts() throws {
-        covers("C11.12", "C11.13")
+        covers("C11.12", "C11.13", "C11.15")
         try openEditor()
         for address in ["https://x.com/ana/status/1", "https://redd.it/1", "https://app.example.com/a"] {
             try openLink(address)
@@ -124,6 +124,14 @@ final class S11_LinkTitles: SandboxCase {
         check("C11.12", "One from Reddit, by its short link", title(of: links, 1) == "Is it too late to buy?", title(of: links, 1))
         check("C11.12", "… which stays as it was written", links.indices.contains(1) && links[1].hasSuffix("|https://redd.it/1"), links.joined(separator: ", "))
         check("C11.13", "A page made of scripts, not its drawing", title(of: links, 2) == "A page made of scripts", title(of: links, 2))
+
+        try tap(assetRow("Links"), "the asset")
+        func height(_ words: String) throws -> CGFloat {
+            try settled(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch, "the link «\(words)»").height
+        }
+        let long = try height("Ana on X"), short = try height("Is it too late")
+        check("C11.15", "A long title takes another line", long > short + 15, "\(Int(long)) and \(Int(short)) points")
+        snap("C11.15", "long-title")
     }
 
     func test6_papers() throws {
