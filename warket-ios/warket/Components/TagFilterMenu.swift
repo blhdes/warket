@@ -10,7 +10,8 @@ struct TagFilterMenu: View {
         if selection == nil {
             menu
         } else {
-            menu.buttonStyle(.glassProminent)
+            // Not `.glassProminent`: in a toolbar, menus don't take it and stay plain (iOS 27.2).
+            menu.buttonStyle(.borderedProminent)
         }
     }
 
