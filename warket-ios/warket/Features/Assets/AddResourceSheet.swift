@@ -12,7 +12,9 @@ extension Resource {
     }
 }
 
-/// Add a single resource link (URL + optional title). Favicon is derived on add.
+/// Add a single resource link (URL + optional title). Favicon is derived on add. The title is read
+/// from the page when the URL is done, or at the latest on Add: the address is only the name of a
+/// link when the page gives no title.
 struct AddResourceSheet: View {
     let onAdd: (Resource) -> Void
 
@@ -21,30 +23,50 @@ struct AddResourceSheet: View {
     @State private var title = ""
     @State private var fetching = false
     @State private var fetchTask: Task<Void, Never>?
+    /// The last title read from a page, and which one, to tell it from a title someone wrote.
+    @State private var fetched: (title: String, url: String)?
+    @State private var addTask: Task<Void, Never>?
+    @FocusState private var isEditingURL: Bool
+    @FocusState private var isEditingTitle: Bool
+
+    /// How long Add waits for a title before saving the link without it.
+    private static let longestWait = 8.0
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField("URL", text: $url)
+                        .accessibilityIdentifier("resource.url")
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                         .submitLabel(.done)
-                        .onSubmit { autofillTitle() }
+                        .focused($isEditingURL)
+                        .onChange(of: isEditingURL) { _, isEditing in
+                            if !isEditing { autofillTitle() }
+                        }
                     HStack {
-                        TextField("Title (optional)", text: $title)
-                        if fetching {
-                            ProgressView()
-                        } else if !url.trimmingCharacters(in: .whitespaces).isEmpty {
+                        TextField(showsSkeleton ? "" : "Title (optional)", text: $title)
+                            .focused($isEditingTitle)
+                            .onChange(of: isEditingTitle) { _, isEditing in
+                                if !isEditing { autofillTitle() } // left empty after all
+                            }
+                            .accessibilityIdentifier("resource.title")
+                            .overlay(alignment: .leading) {
+                                if showsSkeleton { SkeletonLine(width: 180).skeleton() }
+                            }
+                        if !url.trimmingCharacters(in: .whitespaces).isEmpty {
                             Button("Fetch Title", systemImage: "arrow.down.circle") { autofillTitle(force: true) }
                                 .labelStyle(.iconOnly)
                                 .buttonStyle(.borderless)
+                                .disabled(fetching)
                         }
                     }
                 } footer: {
-                    Text("Paste a link, then tap the arrow to pull in its title.")
+                    Text("If you leave the title empty, it's taken from the page.")
                 }
+                .disabled(addTask != nil)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
@@ -52,18 +74,21 @@ struct AddResourceSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add", role: .confirm) {
-                        let trimmedTitle = title.trimmingCharacters(in: .whitespaces)
-                        onAdd(Resource.make(title: trimmedTitle.isEmpty ? url : trimmedTitle, url: url))
-                        Haptics.selection()
+                    Button(role: .close) {
+                        addTask?.cancel() // now, not once it's gone: a title arriving meanwhile would add it
                         dismiss()
                     }
-                    .disabled(!isValidLink)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add", role: .confirm) { addTask = Task { await add() } }
+                        .disabled(!isValidLink || addTask != nil)
                 }
             }
+            .onDisappear {
+                fetchTask?.cancel()
+                addTask?.cancel() // closed while it waited: the link isn't added
+            }
+            .interactiveDismissDisabled(addTask != nil)
             .presentationDetents([.medium])
         }
     }
@@ -79,25 +104,54 @@ struct AddResourceSheet: View {
         return true
     }
 
-    /// Fetch the page title for the entered URL. Auto-fill only overwrites an
-    /// empty title; the manual button (`force`) always replaces it. Single-flight:
+    /// A grey line where the title will be, never over what someone is writing.
+    private var showsSkeleton: Bool {
+        (fetching || addTask != nil) && title.isEmpty && !isEditingTitle
+    }
+
+    /// Nothing written, or a title read from another address that was changed since.
+    private var needsTitle: Bool {
+        let current = title.trimmingCharacters(in: .whitespaces)
+        if current.isEmpty { return true }
+        guard let fetched else { return false }
+        return current == fetched.title && fetched.url != url.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Adds the link, first waiting for its title if it has none.
+    private func add() async {
+        let address = url.trimmingCharacters(in: .whitespaces)
+        var name = title.trimmingCharacters(in: .whitespaces)
+        if needsTitle {
+            fetchTask?.cancel()
+            fetching = false
+            name = await TitleFetcher.fetch(address, within: Self.longestWait) ?? ""
+            if Task.isCancelled { return }
+        }
+        onAdd(Resource.make(title: name.isEmpty ? address : name, url: address))
+        Haptics.selection()
+        dismiss()
+    }
+
+    /// Fetch the page title for the entered URL. Auto-fill never overwrites a title someone
+    /// wrote; the manual button (`force`) always replaces it. Single-flight:
     /// a new request cancels the previous so an overlapping fetch can't clobber
-    /// the result or leave the spinner stuck.
+    /// the result or leave the grey line stuck.
     private func autofillTitle(force: Bool = false) {
-        let trimmedURL = url.trimmingCharacters(in: .whitespaces)
-        guard !trimmedURL.isEmpty else { return }
-        if !force, !title.trimmingCharacters(in: .whitespaces).isEmpty { return }
+        let address = url.trimmingCharacters(in: .whitespaces)
+        guard isValidLink, addTask == nil, force || needsTitle else { return }
 
         fetchTask?.cancel()
         fetchTask = Task { @MainActor in
             fetching = true
-            let fetched = await TitleFetcher.fetch(trimmedURL)
+            let found = await TitleFetcher.fetch(address)
             if Task.isCancelled { return }
             fetching = false
 
-            guard let fetched, !fetched.isEmpty else { return }
-            if force || title.trimmingCharacters(in: .whitespaces).isEmpty {
-                title = fetched
+            guard let found, address == url.trimmingCharacters(in: .whitespaces) else { return }
+            // Never under the fingers of someone who's about to write their own.
+            if force || (needsTitle && !isEditingTitle) {
+                title = found
+                fetched = (found, address)
                 Haptics.selection()
             }
         }
