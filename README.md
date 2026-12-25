@@ -293,7 +293,7 @@ warket-ios/warket/
 **Shipped so far:**
 - **MVP**: vault unlock (generate/paste seed phrase), list + asset CRUD, matching the web app's core flow.
 - **Liquid Glass redesign**: UI rebuilt around Liquid Glass surfaces over an animated mesh background.
-- **Web parity pass**: read-only sharing (the server checks the share key and refuses writes), JSON export/import (`VaultTransfer`, byte-compatible with the web app's export format), system-adaptive theme (follows `UITraitCollection.userInterfaceStyle`, no manual toggle yet, unlike the web app's switch), and resource-title auto-fetch (`TitleFetcher`: direct `URLSession` fetch, no CORS restriction on native, with `api.microlink.io` as a fallback for JS-rendered pages).
+- **Web parity pass**: read-only sharing (the server checks the share key and refuses writes), JSON export/import (`VaultTransfer`, byte-compatible with the web app's export format), system-adaptive theme (follows `UITraitCollection.userInterfaceStyle`, no manual toggle yet, unlike the web app's switch), and resource-title auto-fetch (`TitleFetcher`: always from the site itself, with a direct `URLSession` fetch, X and Reddit's own oEmbed address for their posts, and iOS link previews for the pages that only open in a browser).
 
 Open it with `cd warket-ios && open warket.xcodeproj`.
 

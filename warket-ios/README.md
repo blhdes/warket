@@ -26,6 +26,8 @@ filtering, in the system fonts (the brand serif only in the wordmark).
 - **Lists**: native List *or* 2-column grid (persisted toggle), create, edit,
   delete, search (by list name *or* a contained asset's name/ticker), tag-menu
   filtering, drag-reorder. If loading fails, a "Try Again" button reloads.
+  Coming back to the app brings what changed elsewhere (no pull to refresh).
+  While it loads, the shape of what's coming, never a spinner.
 - **Assets**: add, edit, delete, search, tag filtering, drag-reorder.
 - **Asset detail**: image, summary, **markdown notes** (custom block renderer:
   headings, lists, quotes, code, inline styles), tags, tappable resource links
@@ -34,8 +36,9 @@ filtering, in the system fonts (the brand serif only in the wordmark).
 - **Asset editor**: name and ticker (ticker optional), summary (250-character
   limit, counted like the database does), markdown notes with a live
   Write/Preview toggle, tags, image URL, resources (add, remove, reorder).
-  A resource link's title can be fetched automatically. If saving fails, the
-  editor stays open with your input and shows why.
+  A resource link takes the title of its page or PDF unless you write one. A
+  file without a title has its name, and a page without one its address. If
+  saving fails, the editor stays open with your input and shows why.
 - **Sharing**: create a read-only share key for the vault. The server refuses
   every change made with a share key.
 - **Export and import**: JSON files compatible with the web app. Import merges
@@ -49,8 +52,8 @@ filtering, in the system fonts (the brand serif only in the wordmark).
 - **Design**: system components; Liquid Glass comes from the system bars, sheets
   and controls; the brand lives in the icon, the mark, the wordmark and the teal
   accent. Sheets zoom out of the button that opens them, grid tiles zoom into
-  their list, and an editor with unsaved changes asks before a swipe closes it
-  (iOS 27; on iOS 26 the swipe waits until you save or tap ✕).
+  their list, and an editor with unsaved changes isn't closed by a swipe:
+  save or tap ✕.
 - Haptics, light and dark mode (follows the system). Success shows as the change
   itself plus a haptic; sharing and import confirm with an alert.
 
@@ -98,7 +101,7 @@ warket/
                          Session, Haptics, URL+WebLink
   Components/            MarkdownText, MarkdownParser, TagEditor,
                          TagFilterMenu, View+ReadOnly, FlowLayout, ScreenAlert,
-                         OSFeatures (the only iOS version check)
+                         Skeleton (grey shapes while it loads: no spinners)
   Features/
     Unlock/              UnlockView, ShareEntrySheet, PhraseBackupSection
     Lists/               ListsView, ListCard, ListRow, ListEditorSheet,
