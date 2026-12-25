@@ -1,10 +1,18 @@
 import SwiftUI
 
 /// Editable set of tags: type + Add to append, tap a tag's ✕ to remove.
-/// Tags are lowercased and de-duplicated, matching the web app.
+/// Tags are lowercased and de-duplicated, matching the web app. The parent owns the text being
+/// typed, so a tag nobody pressed Add for is still saved (see `adding`).
 struct TagEditor: View {
     @Binding var tags: [String]
-    @State private var draft = ""
+    @Binding var draft: String
+
+    /// `tags` plus the one still being typed, if it is a new one.
+    static func adding(_ draft: String, to tags: [String]) -> [String] {
+        let tag = draft.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !tag.isEmpty, !tags.contains(tag) else { return tags }
+        return tags + [tag]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -38,10 +46,12 @@ struct TagEditor: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.done)
+                    .accessibilityIdentifier("tag.draft")
                     .onSubmit(add)
                 Button("Add", action: add)
                     .buttonStyle(.borderless)
                     .disabled(trimmed.isEmpty)
+                    .accessibilityIdentifier("tag.add")
             }
         }
     }
@@ -49,10 +59,10 @@ struct TagEditor: View {
     private var trimmed: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private func add() {
-        let tag = trimmed.lowercased()
+        let updated = Self.adding(draft, to: tags)
         draft = ""
-        guard !tag.isEmpty, !tags.contains(tag) else { return }
-        tags.append(tag)
+        guard updated != tags else { return }
+        tags = updated
         Haptics.selection()
     }
 }

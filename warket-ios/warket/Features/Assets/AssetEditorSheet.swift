@@ -25,6 +25,7 @@ struct AssetEditorSheet: View {
     let onSave: (AssetDraft) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     /// What the fields held when the sheet opened, to tell whether anything changed.
     private let original: AssetDraft
 
@@ -34,6 +35,7 @@ struct AssetEditorSheet: View {
     @State private var description: String
     @State private var imageUrl: String
     @State private var tags: [String]
+    @State private var tagDraft = ""
     @State private var resources: [EditableResource]
     @State private var notesMode: NotesMode = .write
     @State private var showingAddResource = false
@@ -99,7 +101,9 @@ struct AssetEditorSheet: View {
                 AddResourceSheet { resources.append(EditableResource(resource: $0)) }
             }
         }
-        .confirmDiscard(when: hasChanges)
+        // With unsaved changes only the ✕ closes it. Not `dismissalConfirmationDialog`: in iOS 27.2 its
+        // question never shows and the sheet goes with everything in it (tried on an iPhone, 2026-12-25).
+        .interactiveDismissDisabled(hasChanges)
     }
 
     // MARK: Sections
@@ -107,7 +111,9 @@ struct AssetEditorSheet: View {
     private var detailsSection: some View {
         Section("Details") {
             TextField("Name", text: $name)
+                .accessibilityIdentifier("asset.name")
             TextField("Ticker", text: $ticker)
+                .accessibilityIdentifier("asset.ticker")
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
         }
@@ -117,6 +123,7 @@ struct AssetEditorSheet: View {
         Section {
             TextField("Short summary", text: $summary, axis: .vertical)
                 .lineLimit(2...4)
+                .accessibilityIdentifier("asset.summary")
                 .onChange(of: summary) { _, value in
                     let clamped = Asset.clampSummary(value)
                     if clamped != value { summary = clamped }
@@ -141,6 +148,7 @@ struct AssetEditorSheet: View {
             if notesMode == .write {
                 TextField("Markdown supported…", text: $description, axis: .vertical)
                     .lineLimit(5...14)
+                    .accessibilityIdentifier("asset.notes")
                     .fontDesign(.monospaced)
             } else if description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("Nothing to preview")
@@ -153,13 +161,14 @@ struct AssetEditorSheet: View {
 
     private var tagsSection: some View {
         Section("Tags") {
-            TagEditor(tags: $tags)
+            TagEditor(tags: $tags, draft: $tagDraft)
         }
     }
 
     private var imageSection: some View {
         Section("Image URL") {
             TextField("https://…", text: $imageUrl)
+                .accessibilityIdentifier("asset.image")
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
@@ -182,7 +191,7 @@ struct AssetEditorSheet: View {
             ForEach($resources) { $item in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.resource.title.isEmpty ? item.resource.url : item.resource.title)
-                        .lineLimit(1)
+                        .lineLimit(textSize.isAccessibilitySize ? nil : 1)
                     Text(item.resource.url)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -216,13 +225,14 @@ struct AssetEditorSheet: View {
     }
 
     /// The fields as they would be saved (trimmed), so stray spaces don't count as changes.
+    /// The tag still being typed is in it, so Save never loses it.
     private var draft: AssetDraft {
         AssetDraft(
             name: trimmedName,
             ticker: ticker.trimmingCharacters(in: .whitespaces),
             summary: summary.trimmingCharacters(in: .whitespacesAndNewlines),
             description: description,
-            tags: tags,
+            tags: TagEditor.adding(tagDraft, to: tags),
             resources: resources.map(\.resource),
             imageUrl: imageUrl.trimmingCharacters(in: .whitespaces)
         )

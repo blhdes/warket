@@ -17,6 +17,7 @@ struct ListEditorSheet: View {
     private let originalTags: [String]
     @State private var name: String
     @State private var tags: [String]
+    @State private var tagDraft = ""
     @State private var isSaving = false
     @State private var saveError: ScreenAlert?
 
@@ -40,9 +41,10 @@ struct ListEditorSheet: View {
             Form {
                 Section("Name") {
                     TextField("List name", text: $name)
+                        .accessibilityIdentifier("list.name")
                 }
                 Section("Tags") {
-                    TagEditor(tags: $tags)
+                    TagEditor(tags: $tags, draft: $tagDraft)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -60,7 +62,9 @@ struct ListEditorSheet: View {
             }
             .screenAlert($saveError)
         }
-        .confirmDiscard(when: hasChanges)
+        // With unsaved changes only the ✕ closes it. Not `dismissalConfirmationDialog`: in iOS 27.2 its
+        // question never shows and the sheet goes with everything in it (tried on an iPhone, 2026-12-25).
+        .interactiveDismissDisabled(hasChanges)
     }
 
     private var isCreate: Bool {
@@ -72,15 +76,18 @@ struct ListEditorSheet: View {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// With the tag still being typed, so Save never loses it.
+    private var allTags: [String] { TagEditor.adding(tagDraft, to: tags) }
+
     private var hasChanges: Bool {
-        trimmedName != originalName || tags != originalTags
+        trimmedName != originalName || allTags != originalTags
     }
 
     private func save() async {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await onSave(trimmedName, tags)
+            try await onSave(trimmedName, allTags)
             dismiss()
         } catch {
             saveError = ScreenAlert(title: "Couldn't Save", message: error.userMessage)
