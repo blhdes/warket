@@ -6,17 +6,19 @@
 > This is audit plan Session 9. The plan (`.claude/plans/audit-plan.md`, local only) adds Session 8b, a new
 > logo and Icon Composer icon, between phase 3 and phase 4 here.
 
-## Next session (saved 2026-11-26)
+## Next session (saved 2026-12-25)
 
 The native redesign (purism plan S1-S6, `.claude/plans/purism-plan.md`) is done on six chained branches,
 `purism/s1-quitar-lo-web` to `purism/s6-pulido`, not merged to `main` yet. Screenshots can start once it is.
 
-1. Owner: run the iPhone tests of purism S1-S6 (plan sections 7 and 9) and of the audit plan (S6, S8,
-   section 7, S8b); fix what they find; merge the purism branches into `main`.
-2. Owner: press Publicar on the App Privacy page.
-3. Then: review notes (`store/review-notes.txt`, not written yet: name buttons as the app now shows them, in
-   Title Case, e.g. "Open a Shared Vault", "Access Vault", "Share Read-Only Key"; demo share key in
-   `store/demo-vault.env`), screenshots, build, submit.
+1. Test list `TESTS.md` (109 boxes, 100 for the robot, 9 by hand), on branch `feat/warket-pruebas`, which starts at
+   `purism/s6-pulido`. The robot's 100 are ticked. Left: the 9 by hand, then merge into `main`.
+   State: vault `Projects/warket-native/Phases/pruebas-robot.md`.
+2. Merging publishes `public/privacy.html` and `public/support.html`, which changed with the app (page titles, button
+   names): put the day it goes live in "Effective".
+3. Owner: press Publicar on the App Privacy page.
+4. Then: review notes (`store/review-notes.txt`, a draft since 2026-12-25; `{{DEMO_SHARE_KEY}}` comes from
+   `store/demo-vault.env` when sending), screenshots with the robot (`device-test.sh shots`), build, submit.
 
 ## Quick reference
 
@@ -109,7 +111,7 @@ Session 8b done 2026-11-18 (Dial, commit `f205709`). Logo workshop (8b.1): https
 2. **"12 words" looks like a crypto wallet (Guideline 3.1.5).** Wallets must come from an organization. Reviewers know the 12-word pattern from wallets. The review notes and the description must say clearly: warket is not a wallet. The 12 words are only the key to your notes. No coins, no blockchain, no private keys of any wallet. Avoid "seed phrase" in store text, say "12 words" or "a 12-word key".
 3. **Data deletion (Guideline 5.1.1(v)).** Covered by "Delete vault" in the app (plan S8). There is no account, so there is nothing else to delete.
 4. **Content shared by key (Guideline 1.2).** Sharing is private: only someone with the key can read, nobody can write. No public feed, no discovery. Say so in the review notes.
-5. **Third-party services the app talks to.** Site names go to Google for small site icons (`google.com/s2/favicons`). Links go to `api.microlink.io` to read page titles when the page itself can't be read. Images load from addresses the user types in. The privacy page must name all three.
+5. **Third-party services the app talks to.** Site names go to Google for small site icons (`google.com/s2/favicons`). Images load from addresses the user types in. The privacy page must name both. Page titles come from the link's own site: since 2026-12-25 the app doesn't use `api.microlink.io` any more (the website does).
 6. **Review needs content.** No login: the reviewer taps "Generate new phrase". Offer a share key to a demo vault filled from `warket-seed-data.json`, so they see a full app.
 7. **Share keys can't be changed.** A share key is computed from the vault key, so the same 12 words always give the same share key, and only deleting the vault stops it. The pages say so. The iPhone app has no "Stop sharing" yet (plan 6.8), and even with one, sharing again would bring back the same key.
 8. **Public repo.** Contact details go in `store/contact.env` (gitignored). No UDIDs or keys in git.
@@ -123,3 +125,4 @@ Session 8b done 2026-11-18 (Dial, commit `f205709`). Logo workshop (8b.1): https
 - 2026-11-13: Sent with your OK: store version renamed 1.0 → 1.0.0 (matches `MARKETING_VERSION`), English copy (`asc metadata apply`, dry run first, then 0 changes left), categories Productivity + Finance, price Free. `asc validate`: 35 → 30 blocking (24 age-rating questions, review details, content rights, availability, copyright, screenshots, build).
 - 2026-11-13: Sent with your OK: availability without China, copyright, content rights, age rating 4+. App Privacy answered and saved in Chrome, not published (the publish confirmation is yours). `asc validate`: 3 blocking left (review details, screenshots, build). Logo workshop published for plan Session 8b. Commits pushed on `fix/audit-session-9`, `main` untouched.
 - 2026-11-18: New logo (Session 8b, Dial) committed `f205709`. With your OK: `fix/audit-session-9` fast-forwarded into `main` and pushed (deploys the website with /privacy, /support and the new favicons). Demo vault created for App Review, keys in `store/demo-vault.env`.
+- 2026-12-25: `asc validate`: the same 3 blocking (review details, screenshots, build). Test list, test app with invented data and robot (skill `swift-device-test`), run on the iPhone 13: 100 of 109 boxes ticked, the other 9 are by hand. Fixed on the way: a tag typed without pressing Add was lost on save, a swipe closed a sheet with unsaved changes, links kept their address instead of the page's title, names cut with the largest text, and a filter that didn't show on its button. No spinners and no pull to refresh any more. Schemes now live in `project.yml`: the App Store build no longer carries test-coverage code (3.3 → 2.6 MB).

@@ -1,0 +1,15 @@
+warket has no accounts and no sign-in. It is a private notebook for the assets a person follows: lists, notes, links and tags.
+
+The quickest way to see it full: on the first screen tap "Open a Shared Vault", paste this key and tap "Open". It opens a demo vault, read-only:
+{{DEMO_SHARE_KEY}}
+To leave it, tap the three dots in Lists, then "Exit Shared Vault".
+
+To start an empty one: tap "Generate New Phrase". warket writes 12 words, made on the iPhone. Turn on "I saved my 12 words" and tap "Access Vault". Tap + to create a list, open it, and tap + to add an asset. An asset can have a ticker, a summary, notes, tags, an image address and links. When you add a link, warket takes its title from the page.
+
+warket is not a crypto wallet. The 12 words only open the person's own notes. The app holds no money or coins, connects to no blockchain, has no wallet keys, shows no prices, makes no trades and gives no financial advice.
+
+Data: the 12 words never leave the iPhone. What the person writes is kept on the warket server, so the same vault also opens on the website. There are no ads, no analytics and no tracking. "Delete Vault", in the three dots of Lists, erases the whole vault from the server at once, after asking twice.
+
+Sharing: "Share Read-Only Key", in the same menu, copies a key the person can send to someone they choose. Whoever has it can read the vault and can't change anything. There is no public feed, no way to find other people's vaults and no messaging.
+
+Other services: a link's icon comes from Google's public favicon address, its title from the page itself, and an image from the address the person typed.
