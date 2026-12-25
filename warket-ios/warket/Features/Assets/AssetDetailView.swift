@@ -11,6 +11,7 @@ struct AssetDetailView: View {
 
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .body) private var faviconSize: CGFloat = 20
 
     @State private var editing = false
@@ -129,16 +130,17 @@ struct AssetDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(resource.title.isEmpty ? resource.url : resource.title)
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
+                        .lineLimit(textSize.isAccessibilitySize ? nil : 1)
+                    // In a button `.secondary` is a pale teal, too faint to read.
                     Text(resource.url)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.up.right")
                     .font(.footnote)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Color(.tertiaryLabel))
             }
         }
         .contextMenu {
@@ -170,7 +172,7 @@ struct AssetDetailView: View {
     }
 
     private var faviconPlaceholder: some View {
-        Image(systemName: "link").font(.caption).foregroundStyle(.secondary)
+        Image(systemName: "link").font(.caption).foregroundStyle(Color.secondary)
     }
 
     // MARK: Actions

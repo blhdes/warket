@@ -5,6 +5,7 @@ import SwiftUI
 /// handed to the Session.
 struct UnlockView: View {
     @Environment(Session.self) private var session
+    @Environment(\.dynamicTypeSize) private var textSize
 
     @State private var phrase = ""
     @State private var remember = true
@@ -26,7 +27,9 @@ struct UnlockView: View {
                     .autocorrectionDisabled()
                     .keyboardType(.asciiCapable)
                     .fontDesign(.monospaced)
-                    .lineLimit(3...6)
+                    // With the largest text, what it asks for takes four lines.
+                    .lineLimit((textSize.isAccessibilitySize ? 4 : 3)...)
+                    .accessibilityIdentifier("unlock.phrase")
                 Button("Generate New Phrase", systemImage: "wand.and.stars", action: generate)
                     .symbolEffect(.bounce, value: generateTick)
             } header: {
@@ -76,6 +79,8 @@ struct UnlockView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+        // The header of a section is gray, and in it `.primary` is only the strongest of its grays.
+        .foregroundStyle(Color.primary)
         .frame(maxWidth: .infinity)
         .multilineTextAlignment(.center)
         .textCase(nil)
