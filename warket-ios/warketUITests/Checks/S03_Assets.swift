@@ -170,15 +170,15 @@ final class S03_Assets: SandboxCase {
     }
 
     func test7_unsaved() throws {
-        covers("C3.16")
+        covers("C3.16", "C3.19")
         try open()
         try waitForLists()
         try openList("Long-term")
-        try checkUnsaved("C3.16", "New Asset", in: "asset.name") { try tap(app.buttons[t("New Asset")].firstMatch, "New Asset") }
+        try checkUnsaved("C3.16", asking: "C3.19", "New Asset", in: "asset.name") { try tap(app.buttons[t("New Asset")].firstMatch, "New Asset") }
         try tap(assetRow("Apple"), "Apple")
         try need(app.navigationBars["Apple"].firstMatch, "the page of Apple")
-        try checkUnsaved("C3.16", "Edit Asset", in: "asset.name") { try more(t("Edit")) }
+        try checkUnsaved("C3.16", asking: "C3.19", "Edit Asset", in: "asset.name") { try more(t("Edit")) }
         let after = try now().world.list("Long-term")?.assets.map(\.name) ?? []
-        check("C3.16", "The ✕ saves nothing", after.count == 4 && after.contains("Apple"), after.joined(separator: ", "))
+        check("C3.19", "What was discarded isn't saved", after.count == 4 && after.contains("Apple"), after.joined(separator: ", "))
     }
 }

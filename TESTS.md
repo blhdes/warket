@@ -42,6 +42,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 📸 La lista y la cuadrícula se ven bien, también con nombres largos
 - [x] 🤖 Con cambios sin guardar, la hoja de una lista no se cierra al bajarla, y lo escrito sigue ahí
 - [x] 🤖 Con un filtro puesto su botón se tiñe, en las listas y en los activos
+- [ ] 🤖 Con cambios sin guardar, la ✕ de la hoja de una lista pregunta antes de perderlos
 
 ## 3. Activos
 
@@ -61,8 +62,9 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 🤖 La búsqueda encuentra por nombre, ticker y resumen
 - [x] 🤖 El filtro por etiqueta deja solo los activos que la tienen
 - [x] 🤖 Con cambios sin guardar, la hoja de un activo no se cierra al bajarla, y lo escrito sigue ahí
-- [x] 📸 La ficha completa se ve bien: imagen, notas con formato, etiquetas y enlaces
+- [ ] 📸 La ficha completa se ve bien: imagen, notas con formato, etiquetas y enlaces
 - [x] 📸 El editor de activos se ve bien
+- [ ] 🤖 Con cambios sin guardar, la ✕ de la hoja de un activo pregunta antes de perderlos
 
 ## 4. Enlaces
 
@@ -112,9 +114,9 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 
 ## 9. Aspecto
 
-- [x] 📸 Todo se lee en modo claro
-- [x] 📸 Todo se lee en modo oscuro
-- [x] 📸 Con texto grande no se corta nada importante
+- [ ] 📸 Todo se lee en modo claro
+- [ ] 📸 Todo se lee en modo oscuro
+- [ ] 📸 Con texto grande no se corta nada importante
 - [x] 📸 Con el texto más grande de todos se puede usar
 - [x] 🤖 Todos los botones tienen nombre para VoiceOver
 - [x] 📸 Las formas grises de la carga se parecen a lo que llega después, en claro y en oscuro
@@ -146,3 +148,4 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 🤖 Un enlace de X o de Reddit toma lo que dice la publicación, también si es un enlace corto
 - [x] 🤖 Una página que solo enseña su título al abrirla de verdad también lo da
 - [x] 🤖 Un PDF se guarda con el título que lleva dentro o, si no tiene uno bueno, con el nombre del archivo
+- [ ] 🤖 Un título largo ocupa dos líneas en la ficha, en vez de cortarse en una

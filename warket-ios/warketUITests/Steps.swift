@@ -84,6 +84,12 @@ extension SandboxCase {
         sheetButton("Close").tap()
     }
 
+    /// The ✕, and yes to losing what was written.
+    func discardSheet() throws {
+        try closeSheet()
+        try confirm(t("Discard Changes"))
+    }
+
     /// Pulls a sheet down by its bar until it goes. More than once: with two heights, the first
     /// pull only takes it to the small one. False if it's still there.
     func pullAway(_ title: String) throws -> Bool {
@@ -97,8 +103,8 @@ extension SandboxCase {
     }
 
     /// A sheet where someone writes: without changes it goes when it's pulled down, which also
-    /// says that the pull is a good one, and with changes it stays.
-    func checkUnsaved(_ id: String, _ sheet: String, in name: String, opening open: () throws -> Void) throws {
+    /// says that the pull is a good one, and with changes it stays, and its ✕ asks.
+    func checkUnsaved(_ id: String, asking asks: String, _ sheet: String, in name: String, opening open: () throws -> Void) throws {
         try open()
         let goes = try pullAway(sheet)
         check(id, "«\(sheet)» without changes goes when it's pulled down", goes)
@@ -110,9 +116,16 @@ extension SandboxCase {
         let words = stays ? field(name).value as? String ?? "" : "it's gone"
         check(id, "«\(sheet)» with changes stays, with what was written", stays && words.contains("Half done"), words)
         guard stays else { return }
-        try closeSheet()
         let bar = app.navigationBars[sheet].firstMatch
-        check(id, "… and its ✕ closes it", time(upTo: 4) { !bar.exists } != nil)
+        try closeSheet()
+        check(asks, "«\(sheet)» with changes: its ✕ asks", app.buttons[t("Discard Changes")].firstMatch.waitForExistence(timeout: 3) && bar.exists)
+        rest(0.4)
+        snap(asks, sheet == "New List" || sheet == "New Asset" ? "asks-new" : "asks-edit")
+        try cancelQuestion(with: t("Discard Changes"))
+        let still = bar.exists ? field(name).value as? String ?? "" : "it's gone"
+        check(asks, "… and without a yes it stays, with what was written", still.contains("Half done"), still)
+        try discardSheet()
+        check(asks, "… and with a yes it closes", time(upTo: 4) { !bar.exists } != nil)
         rest(0.8)
     }
 

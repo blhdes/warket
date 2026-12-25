@@ -52,7 +52,7 @@ struct ListEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    CloseEditorButton(hasChanges: hasChanges) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) { Task { await save() } }
@@ -62,7 +62,7 @@ struct ListEditorSheet: View {
             }
             .screenAlert($saveError)
         }
-        // With unsaved changes only the ✕ closes it. Not `dismissalConfirmationDialog`: in iOS 27.2 its
+        // With unsaved changes only the ✕ closes it, and it asks. Not `dismissalConfirmationDialog`: in iOS 27.2 its
         // question never shows and the sheet goes with everything in it (tried on an iPhone, 2026-12-25).
         .interactiveDismissDisabled(hasChanges)
     }

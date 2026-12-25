@@ -45,7 +45,7 @@ final class S08_Errors: SandboxCase {
         check("C8.3", "It says why", words.contains("Check your connection"), words)
         check("C8.3", "What was written is still there", field("list.name").value as? String == "Important" && field("tag.draft").value as? String == "draft")
         check("C8.3", "… and it vibrates as an error", try now().senses.felt(since: before.senses).contains("error"))
-        try closeSheet()
+        try discardSheet()
         _ = time(upTo: 4) { !field("list.name").exists }
 
         try swipeAction(t("Delete"), on: listRow("Crypto"), "the list Crypto")

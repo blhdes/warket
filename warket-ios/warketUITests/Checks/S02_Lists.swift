@@ -201,12 +201,12 @@ final class S02_Lists: SandboxCase {
     }
 
     func test8_unsaved() throws {
-        covers("C2.18")
+        covers("C2.18", "C2.20")
         try open()
         try waitForLists()
-        try checkUnsaved("C2.18", "New List", in: "list.name") { try tap(app.buttons[t("New List")].firstMatch, "New List") }
-        try checkUnsaved("C2.18", "Edit List", in: "list.name") { try swipeAction(t("Edit"), on: listRow("Crypto"), "the list Crypto") }
+        try checkUnsaved("C2.18", asking: "C2.20", "New List", in: "list.name") { try tap(app.buttons[t("New List")].firstMatch, "New List") }
+        try checkUnsaved("C2.18", asking: "C2.20", "Edit List", in: "list.name") { try swipeAction(t("Edit"), on: listRow("Crypto"), "the list Crypto") }
         let after = try now().world.lists.map(\.name)
-        check("C2.18", "The ✕ saves nothing", after.count == 6 && after.contains("Crypto"), after.joined(separator: ", "))
+        check("C2.20", "What was discarded isn't saved", after.count == 6 && after.contains("Crypto"), after.joined(separator: ", "))
     }
 }

@@ -52,8 +52,8 @@ filtering, in the system fonts (the brand serif only in the wordmark).
 - **Design**: system components; Liquid Glass comes from the system bars, sheets
   and controls; the brand lives in the icon, the mark, the wordmark and the teal
   accent. Sheets zoom out of the button that opens them, grid tiles zoom into
-  their list, and an editor with unsaved changes isn't closed by a swipe:
-  save or tap ✕.
+  their list, and an editor with unsaved changes isn't closed by a swipe: save,
+  or tap ✕, which asks before losing them.
 - Haptics, light and dark mode (follows the system). Success shows as the change
   itself plus a haptic; sharing and import confirm with an alert.
 
