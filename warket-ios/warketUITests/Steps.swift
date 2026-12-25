@@ -260,8 +260,10 @@ extension SandboxCase {
         } else {
             guard let one = own.allElementsBoundByIndex.last(where: \.isHittable) else { throw lost("There's no question with «\(button)»") }
             let isAbove = one.frame.midY < screenSize.height / 2
+            // Not on the keyboard: with a question open it goes on writing.
+            let below = min(0.84, (openArea.bottom - 30) / screenSize.height)
             try stayInFront()
-            spot(CGPoint(x: 0.5, y: isAbove ? 0.84 : 0.12)).tap()
+            spot(CGPoint(x: 0.5, y: isAbove ? below : 0.12)).tap()
         }
         guard time(upTo: 4, until: { own.allElementsBoundByIndex.allSatisfy { !$0.isHittable } }) != nil else {
             throw lost("The question with «\(button)» didn't close")
