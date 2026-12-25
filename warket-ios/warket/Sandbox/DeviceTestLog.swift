@@ -1,0 +1,49 @@
+#if DEBUG || APP_SANDBOX
+import Darwin
+import Foundation
+
+/// Debug builds and the test app only: everything the app prints also goes to
+/// `Library/Caches/device-test.log` on the iPhone, and still to Xcode's console.
+/// `scripts/device-test/device-test.sh` copies that file to the Mac and pulls out
+/// the lines the test list asks for, so nobody copies them by hand.
+///
+/// `DeviceTestLog.start()` goes before anything else in the app's `init()`. Each
+/// launch appends under a `── launch … ──` line, and past 20 MB the next one
+/// starts a new file.
+nonisolated enum DeviceTestLog {
+    static let fileName = "device-test.log"
+    private static let maximumBytes = 20_000_000
+
+    /// Kept alive for the whole run: the pipe's reader copies every chunk.
+    nonisolated(unsafe) private static var pipe: Pipe?
+
+    static func start() {
+        guard pipe == nil else { return }
+        let files = FileManager.default, url = URL.cachesDirectory.appendingPathComponent(fileName)
+        let size = (try? files.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+        if size > maximumBytes { try? files.removeItem(at: url) }
+        if !files.fileExists(atPath: url.path) { files.createFile(atPath: url.path, contents: nil) }
+        guard let file = try? FileHandle(forWritingTo: url) else {
+            print("[device-test] couldn't open \(url.path), the log stays in Xcode only")
+            return
+        }
+        file.seekToEndOfFile()
+
+        // Swap stdout for a pipe and copy what comes through to both the old
+        // stdout (Xcode's console) and the file. Line buffering makes each
+        // print reach the file as soon as it ends.
+        let console = dup(STDOUT_FILENO)
+        let newPipe = Pipe()
+        setvbuf(stdout, nil, _IOLBF, 0)
+        dup2(newPipe.fileHandleForWriting.fileDescriptor, STDOUT_FILENO)
+        newPipe.fileHandleForReading.readabilityHandler = { handle in
+            let data = handle.availableData
+            guard !data.isEmpty else { return }
+            data.withUnsafeBytes { bytes in _ = write(console, bytes.baseAddress, bytes.count) }
+            file.write(data)
+        }
+        pipe = newPipe
+        print("── launch \(Date().formatted(.iso8601)) ──")
+    }
+}
+#endif

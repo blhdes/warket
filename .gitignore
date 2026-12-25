@@ -43,3 +43,8 @@ store/demo-vault.env
 store/build/
 store/screenshots/raw/
 store/screenshots/final/
+
+# The robot's builds and results (they have pictures of the iPhone's screen)
+/build/
+/test-results/
+__pycache__/

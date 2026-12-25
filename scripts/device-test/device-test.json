@@ -1,0 +1,42 @@
+{
+  "app": "warket",
+  "testBundle": "com.blhdes.warket.pruebas",
+  "realBundle": "com.blhdes.warket",
+  "project": "warket-ios/warket.xcodeproj",
+  "scheme": "warket pruebas",
+  "product": "warket",
+  "code": [
+    "warket-ios/warket"
+  ],
+  "robot": "warket-ios/warketUITests",
+  "catalogs": [],
+  "languages": [],
+  "checklist": {
+    "path": "TESTS.md",
+    "ids": "position",
+    "part": "^\\*\\*(?:Part|Parte) (\\w+)"
+  },
+  "safety": {
+    "mayCall": [],
+    "groups": [],
+    "groupNames": [],
+    "mayLookAt": [
+      "com.apple.springboard",
+      "com.apple.Preferences"
+    ]
+  },
+  "macChecks": {
+    "leaveOut": [
+      "warket-ios/warket/warketApp.swift"
+    ],
+    "flags": [
+      "-swift-version",
+      "5"
+    ]
+  },
+  "keepRuns": 1,
+  "store": {
+    "folder": "store/screenshots/raw",
+    "photos": ""
+  }
+}

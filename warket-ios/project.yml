@@ -6,6 +6,12 @@ options:
     iOS: "26.0"
   createIntermediateGroups: true
 
+# Sandbox is the test app: the same code with invented data, for the robot (TESTS.md).
+configs:
+  Debug: debug
+  Release: release
+  Sandbox: release
+
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -18,6 +24,7 @@ settings:
 configFiles:
   Debug: warket/Config/Secrets.xcconfig
   Release: warket/Config/Secrets.xcconfig
+  Sandbox: warket/Config/Secrets.xcconfig
 
 targets:
   warket:
@@ -28,6 +35,7 @@ targets:
         excludes:
           - "Config/Secrets.xcconfig"
           - "Config/Secrets.xcconfig.example"
+          - "Sandbox/Info.plist"
     settings:
       base:
         INFOPLIST_FILE: warket/Config/Info.plist
@@ -38,6 +46,14 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_PREVIEWS: "YES"
+      configs:
+        Sandbox:
+          PRODUCT_BUNDLE_IDENTIFIER: com.blhdes.warket.pruebas
+          INFOPLIST_FILE: warket/Sandbox/Info.plist
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: APP_SANDBOX $(inherited)
+          ENABLE_DEBUG_DYLIB: "NO"
+          OTHER_LDFLAGS: -Wl,-dead_strip_dylibs
+          ASSETCATALOG_COMPILER_APPICON_NAME: ""
 
   warketTests:
     type: bundle.unit-test
@@ -50,3 +66,45 @@ targets:
         GENERATE_INFOPLIST_FILE: "YES"
     dependencies:
       - target: warket
+
+  # The robot that goes through TESTS.md on the iPhone. Only scripts/device-test/device-test.sh runs it.
+  warketUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - warketUITests
+    dependencies:
+      - target: warket
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blhdes.warket.pruebas.warketUITests
+        GENERATE_INFOPLIST_FILE: "YES"
+        SWIFT_EMIT_LOC_STRINGS: "NO"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+
+schemes:
+  warket:
+    build:
+      targets:
+        warket: all
+        warketTests: [test]
+    run: { config: Debug }
+    test:
+      config: Debug
+      targets: [warketTests]
+    profile: { config: Release }
+    analyze: { config: Debug }
+    archive: { config: Release }
+  warket pruebas:
+    build:
+      targets:
+        warket: [run, test, profile, analyze]
+    run: { config: Sandbox }
+    profile: { config: Sandbox }
+    analyze: { config: Sandbox }
+    archive: { config: Sandbox }
+    test:
+      config: Sandbox
+      targets: [warketUITests]
+      preferredScreenCaptureFormat: screenRecording
+      deleteScreenshotsWhenEachTestSucceeds: false
