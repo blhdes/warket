@@ -95,7 +95,7 @@ private struct VaultTransferActions: ViewModifier {
             let summary = try await repo.importVault(decoded)
             Haptics.success()
             alert = ScreenAlert(title: "Import Complete",
-                                message: "Imported \(summary.lists) lists, \(summary.assets) assets.")
+                                message: "Imported \(summary.lists) list\(summary.lists == 1 ? "" : "s"), \(summary.assets) asset\(summary.assets == 1 ? "" : "s").")
             await onImported()
         } catch is DecodingError {
             importFailed("Invalid or unrecognized file.")

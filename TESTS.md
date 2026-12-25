@@ -86,7 +86,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 ## 6. Exportar e importar
 
 - [x] 🤖 Se exporta la bóveda entera, con la fecha en el nombre del archivo
-- [x] 🤖 Al importar, las listas nuevas se añaden, y dice cuántas
+- [ ] 🤖 Al importar, las listas nuevas se añaden, y dice cuántas
 - [x] 🤖 Al importar una lista que ya existe, sus activos se juntan con los que había
 - [x] 🤖 Un archivo que no es de warket, o con un activo sin nombre, da un error claro y no cambia nada
 - [x] 🤖 Lo exportado se puede importar en una bóveda vacía, y queda igual

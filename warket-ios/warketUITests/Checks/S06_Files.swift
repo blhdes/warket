@@ -48,12 +48,13 @@ final class S06_Files: SandboxCase {
         try waitForLists()
         try importing("new")
         let words = try readAlert(t("Import Complete"))
-        check("C6.2", "It says how many", words.contains("1 list") && words.contains("2 assets"), words)
+        check("C6.2", "It says how many", words.contains("1 list, 2 assets."), words)
         let one = try now(until: { $0.world.lists.count == 7 }).world
         check("C6.2", "The new list goes last, with its two assets", one.names.last == "From a file" && one.lists.last?.assets.map(\.name) == ["Sony", "Nintendo"])
 
         try importing("merge")
-        _ = try readAlert(t("Import Complete"))
+        let single = try readAlert(t("Import Complete"))
+        check("C6.2", "… and «1 asset», not «1 assets»", single.contains("0 lists, 1 asset."), single)
         let two = try now(until: { $0.world.asset("Solana") != nil }).world
         check("C6.3", "The asset joins the list there was", two.lists.count == 7 && two.list("Crypto")?.assets.map(\.name) == ["Bitcoin", "Ethereum", "Solana"], two.list("Crypto")?.assets.map(\.name).joined(separator: ", ") ?? "")
 
