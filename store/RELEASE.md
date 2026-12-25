@@ -6,13 +6,14 @@
 > This is audit plan Session 9. The plan (`.claude/plans/audit-plan.md`, local only) adds Session 8b, a new
 > logo and Icon Composer icon, between phase 3 and phase 4 here.
 
-## Next session (saved 2026-12-25)
+## Next session (saved 2026-12-26)
 
 The native redesign (purism plan S1-S6, `.claude/plans/purism-plan.md`) is done on six chained branches,
 `purism/s1-quitar-lo-web` to `purism/s6-pulido`, not merged to `main` yet. Screenshots can start once it is.
 
 1. Test list `TESTS.md` (112 boxes, 103 for the robot, 9 by hand), on branch `feat/warket-pruebas`, which starts at
-   `purism/s6-pulido`. The robot's 103 are ticked. Left: the 9 by hand, then merge into `main`.
+   `purism/s6-pulido`. 102 are ticked. Left: the robot again on section 6 (one box), the 9 by hand, then merge
+   into `main`.
    State: vault `Projects/warket-native/Phases/pruebas-robot.md`.
 2. Merging publishes `public/privacy.html` and `public/support.html`, which changed with the app (page titles, button
    names): put the day it goes live in "Effective".
@@ -126,3 +127,4 @@ Session 8b done 2026-11-18 (Dial, commit `f205709`). Logo workshop (8b.1): https
 - 2026-11-13: Sent with your OK: availability without China, copyright, content rights, age rating 4+. App Privacy answered and saved in Chrome, not published (the publish confirmation is yours). `asc validate`: 3 blocking left (review details, screenshots, build). Logo workshop published for plan Session 8b. Commits pushed on `fix/audit-session-9`, `main` untouched.
 - 2026-11-18: New logo (Session 8b, Dial) committed `f205709`. With your OK: `fix/audit-session-9` fast-forwarded into `main` and pushed (deploys the website with /privacy, /support and the new favicons). Demo vault created for App Review, keys in `store/demo-vault.env`.
 - 2026-12-25: `asc validate`: the same 3 blocking (review details, screenshots, build). Test list, test app with invented data and robot (skill `swift-device-test`), run on the iPhone 13: all of the robot's 103 boxes ticked, the other 9 are by hand. Link titles take two lines, and the ✕ of an editor asks before losing changes. Fixed on the way: a tag typed without pressing Add was lost on save, a swipe closed a sheet with unsaved changes, links kept their address instead of the page's title, names cut with the largest text, and a filter that didn't show on its button. No spinners and no pull to refresh any more. Schemes now live in `project.yml`: the App Store build no longer carries test-coverage code (3.3 → 2.6 MB).
+- 2026-12-26: The real app (1.0.0, build 1) is on the iPhone 13 since 2026-12-25, installed only, not opened yet. Fixed: after importing a single list it said "1 lists, 1 assets" (the installed one still does, and so does the website, `src/pages/VaultPage.tsx`). The robot let it through and now reads the whole sentence: its box is open until section 6 runs again.
