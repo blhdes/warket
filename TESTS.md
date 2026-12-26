@@ -51,7 +51,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 🤖 Se crea un activo solo con el nombre, y sin nombre no se puede guardar
 - [x] 🤖 El ticker se guarda en mayúsculas
 - [x] 🤖 El resumen no pasa de 250 caracteres, y el contador lo dice
-- [x] 🤖 «Preview» enseña las notas con formato, y dice si no hay nada
+- [x] 🤖 Las notas se escriben con su formato a la vista: «# Plan» se ve como título, sin su «#»
 - [x] 🤖 «Fetch Title» trae el título de una página, también de las hechas con scripts
 - [x] 🤖 Algo que no es una web no se puede añadir como enlace
 - [x] 🤖 Se quita un enlace en el editor
@@ -65,7 +65,14 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 📸 La ficha completa se ve bien: imagen, notas con formato, etiquetas y enlaces
 - [x] 📸 El editor de activos se ve bien
 - [x] 🤖 Con cambios sin guardar, la ✕ de la hoja de un activo pregunta antes de perderlos
-- [ ] 🤖 Al añadir un enlace, el icono de su web se queda a su lado en la lista del editor
+- [x] 🤖 Al añadir un enlace, el icono de su web se queda a su lado en la lista del editor
+- [x] 🤖 La barra sobre el teclado da título, negrita, cursiva y listas a las notas, y todo se guarda
+- [x] 🤖 El enlace de las notas pide la dirección, y no acepta lo que no es una web
+- [x] 🤖 En una lista de las notas, Intro sigue la lista, y en una línea vacía la termina
+- [x] 🤖 Unas notas que no se tocan se guardan igual, y las que llevan una tabla se editan como Markdown
+- [x] 📸 Las notas y su barra se ven bien al escribir, en claro y en oscuro
+- [x] 🤖 Al tocar un enlace dentro de las notas que se editan, no se abre
+- [x] 🤖 Con el dedo sobre las notas, la hoja también sube y baja
 
 ## 4. Enlaces
 
@@ -87,7 +94,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 ## 6. Exportar e importar
 
 - [x] 🤖 Se exporta la bóveda entera, con la fecha en el nombre del archivo
-- [ ] 🤖 Al importar, las listas nuevas se añaden, y dice cuántas
+- [x] 🤖 Al importar, las listas nuevas se añaden, y dice cuántas
 - [x] 🤖 Al importar una lista que ya existe, sus activos se juntan con los que había
 - [x] 🤖 Un archivo que no es de warket, o con un activo sin nombre, da un error claro y no cambia nada
 - [x] 🤖 Lo exportado se puede importar en una bóveda vacía, y queda igual

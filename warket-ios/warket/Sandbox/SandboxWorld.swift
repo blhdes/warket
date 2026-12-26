@@ -153,7 +153,8 @@ enum SandboxWorld {
 
         let crypto = vault.list("Crypto", ["crypto", "risky"])
         vault.asset(crypto, "Bitcoin", "BTC", "Digital gold, maybe.", tags: ["coin"])
-        vault.asset(crypto, "Ethereum", "ETH", "", tags: ["coin", "platform"])
+        // All of its notes are one link, so that wherever they're touched it's on it.
+        vault.asset(crypto, "Ethereum", "ETH", "", notes: "[The long story of how it all started, told by the people who were there that winter and by many more who only wish they had been](https://story.example.com)", tags: ["coin", "platform"])
 
         let income = vault.list("Dividend ideas for when I retire and need a quiet monthly income", ["income", "stocks", "europe", "long"])
         vault.asset(income, "Coca-Cola", "KO", "Sugar and patience.", tags: ["food"])
@@ -166,7 +167,7 @@ enum SandboxWorld {
         }
 
         let seeds = vault.list("Seeds 🌱", ["risky"])
-        vault.asset(seeds, "Plug Power", "PLUG", "Hydrogen, one day.", tags: ["energy"])
+        vault.asset(seeds, "Plug Power", "PLUG", "Hydrogen, one day.", notes: "| Year | Sales |\n|---|---|\n| 2025 | 900 |", tags: ["energy"])
         return vault
     }
 

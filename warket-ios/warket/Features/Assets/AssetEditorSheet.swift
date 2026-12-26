@@ -12,8 +12,8 @@ struct AssetDraft: Equatable {
     var imageUrl: String
 }
 
-/// Create or edit an asset: name, ticker, summary (≤250), markdown notes with a
-/// live preview, tags, image URL, and resources (add/remove/reorder).
+/// Create or edit an asset: name, ticker, summary (≤250), notes with their format in
+/// sight, tags, image URL, and resources (add/remove/reorder).
 struct AssetEditorSheet: View {
     enum Mode {
         case create
@@ -37,15 +37,9 @@ struct AssetEditorSheet: View {
     @State private var tags: [String]
     @State private var tagDraft = ""
     @State private var resources: [EditableResource]
-    @State private var notesMode: NotesMode = .write
     @State private var showingAddResource = false
     @State private var isSaving = false
     @State private var saveError: ScreenAlert?
-
-    private enum NotesMode: String, CaseIterable {
-        case write = "Write"
-        case preview = "Preview"
-    }
 
     /// Resources need stable identity while being reordered/deleted in the editor.
     private struct EditableResource: Identifiable, Equatable {
@@ -140,22 +134,7 @@ struct AssetEditorSheet: View {
 
     private var notesSection: some View {
         Section("Notes") {
-            Picker("Mode", selection: $notesMode) {
-                ForEach(NotesMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-
-            if notesMode == .write {
-                TextField("Markdown supported…", text: $description, axis: .vertical)
-                    .lineLimit(5...14)
-                    .accessibilityIdentifier("asset.notes")
-                    .fontDesign(.monospaced)
-            } else if description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text("Nothing to preview")
-                    .foregroundStyle(.secondary)
-            } else {
-                MarkdownText(description)
-            }
+            NotesEditor(markdown: $description)
         }
     }
 

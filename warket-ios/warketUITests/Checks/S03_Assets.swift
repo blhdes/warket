@@ -34,7 +34,7 @@ final class S03_Assets: SandboxCase {
     }
 
     func test1_create() throws {
-        covers("C3.1", "C3.2", "C3.4", "C3.6", "C3.7", "C3.8", "C3.18", "C3.20")
+        covers("C3.1", "C3.2", "C3.4", "C3.6", "C3.7", "C3.8", "C3.18", "C3.20", "C3.27")
         try open()
         try waitForLists()
         try openList("Empty one")
@@ -45,12 +45,16 @@ final class S03_Assets: SandboxCase {
         try write("Games and cameras", in: "asset.summary")
         snap("C3.18", "editor-top")
 
-        try tap(app.buttons["Preview"].firstMatch, "Preview")
-        check("C3.6", "With no notes the preview says so", sees(t("Nothing to preview"), within: 3))
-        try tap(app.buttons["Write"].firstMatch, "Write")
         try write("# Plan", in: "asset.notes")
-        try tap(app.buttons["Preview"].firstMatch, "Preview")
-        check("C3.6", "The preview shows a title and not its «#»", app.staticTexts["Plan"].firstMatch.waitForExistence(timeout: 3) && !app.staticTexts["# Plan"].exists)
+        let notes = field("asset.notes").value as? String ?? ""
+        check("C3.6", "The notes show a title and not its «#»", notes.contains("Plan") && !notes.contains("#"), notes)
+        snap("C3.18", "editor-notes")
+        let was = field("asset.notes").frame
+        let finger = CGPoint(x: 0.5, y: was.midY / screenSize.height)
+        try drag(from: finger, to: CGPoint(x: 0.5, y: finger.y - 0.2), speed: 300, hold: 0.3)
+        rest(0.5)
+        let moved = was.minY - field("asset.notes").frame.minY
+        check("C3.27", "A finger on the notes moves the sheet", moved > 40, "\(Int(moved)) points")
         try write("Japan", in: "tag.draft")
         try write("https://images.example.com/sony.png", in: "asset.image")
         snap("C3.18", "editor-middle")
@@ -107,9 +111,10 @@ final class S03_Assets: SandboxCase {
     }
 
     func test3_editFromPage() throws {
-        covers("C3.9", "C3.10", "C3.17")
+        covers("C3.9", "C3.10", "C3.17", "C3.24")
         try open()
         try waitForLists()
+        let before = try now().world.asset("Apple")?.notes ?? ""
         try openAsset("Apple", in: "Long-term")
         rest(1)
         snap("C3.17", "page-top")
@@ -133,6 +138,7 @@ final class S03_Assets: SandboxCase {
         try save()
         let after = try now(until: { $0.world.asset("Apple Inc") != nil }).world.asset("Apple Inc")
         check("C3.9", "The link is gone and the other two aren't", after?.links.count == 2 && after?.links.contains { $0.hasPrefix("Investor") } == false, after?.links.joined(separator: ", ") ?? "")
+        check("C3.24", "The notes nobody touched are the same, to the letter", !before.isEmpty && after?.notes == before, after?.notes ?? "")
         check("C3.10", "The rest stays as it was", after?.ticker == "AAPL" && after?.tags == ["tech", "us"])
         check("C3.10", "The page shows the new name", app.navigationBars["Apple Inc"].waitForExistence(timeout: 5))
         try goBack()
@@ -202,5 +208,100 @@ final class S03_Assets: SandboxCase {
         try checkUnsaved("C3.16", asking: "C3.19", "Edit Asset", in: "asset.name") { try more(t("Edit")) }
         let after = try now().world.list("Long-term")?.assets.map(\.name) ?? []
         check("C3.19", "What was discarded isn't saved", after.count == 4 && after.contains("Apple"), after.joined(separator: ", "))
+    }
+
+    // MARK: - The notes
+
+    private func bar(_ tool: String) throws { try tap(app.buttons["notes.\(tool)"].firstMatch, "«\(tool)» in the bar of the notes") }
+
+    func test8_notesBar() throws {
+        covers("C3.21", "C3.22", "C3.23", "C3.25")
+        try open()
+        try waitForLists()
+        try newAsset(in: "Empty one")
+        try write("Noted", in: "asset.name")
+        check("C3.21", "The bar isn't there for the other fields", !app.buttons["notes.bold"].exists)
+        try write("Why", in: "asset.notes")
+        try bar("title")
+        check("C3.21", "The button of the title is on", app.buttons["notes.title"].firstMatch.isSelected)
+        step = "writing the notes"
+        app.typeText("\nCash is ")
+        check("C3.21", "After a title comes ordinary text", !app.buttons["notes.title"].firstMatch.isSelected)
+        try bar("bold")
+        app.typeText("huge")
+        try bar("bold")
+        app.typeText(" and ")
+        try bar("italic")
+        app.typeText("safe")
+        try bar("italic")
+        app.typeText(" now\n")
+        try bar("list")
+        app.typeText("One\nTwo\n")
+        check("C3.23", "Return goes on with the list", app.buttons["notes.list"].firstMatch.isSelected)
+        snap("C3.25", "light-list")
+        app.typeText("\n")
+        check("C3.23", "… and on an empty line it ends it", !app.buttons["notes.list"].firstMatch.isSelected)
+        try bar("numbers")
+        app.typeText("First\nSecond\n\nSee ")
+        try bar("link")
+        try write("hello", in: "notes.address")
+        check("C3.22", "«hello» can't be added", !sheetButton(t("Add")).isEnabled)
+        snap("C3.25", "light-link")
+        try rewrite("www.example.com/a", in: "notes.address")
+        sheetButton(t("Add")).tap()
+        _ = time(upTo: 4) { !field("notes.address").exists }
+        rest(0.8)
+        snap("C3.25", "light-end")
+        step = "writing after the link"
+        app.typeText("!")
+        try save()
+        let notes = try now(until: { $0.world.asset("Noted") != nil }).world.asset("Noted")?.notes ?? ""
+        note("C3.25", "The notes and their bar look right", .review, "Look at the pictures")
+        check("C3.21", "Title, bold and italic are saved", notes.hasPrefix("## Why\n\nCash is **huge** and *safe* now\n\n"), notes)
+        check("C3.23", "Both lists are saved", notes.contains("- One\n- Two\n\n1. First\n2. Second\n\nSee "), notes)
+        check("C3.22", "The link is saved, and what's written after it isn't part of it", notes.hasSuffix("See [example.com](https://www.example.com/a)!"), notes)
+    }
+
+    func test9_notesKept() throws {
+        covers("C3.24", "C3.25", "C3.26")
+        try open(look: .dark)
+        try waitForLists()
+        try openAsset("Apple", in: "Long-term")
+        try more(t("Edit"))
+        try write("!", in: "asset.notes")
+        rest(0.6)
+        snap("C3.25", "dark")
+        note("C3.25", "The notes and their bar look right", .review, "Look at the pictures")
+        try discardSheet()
+
+        try open()
+        try waitForLists()
+        try openAsset("Ethereum", in: "Crypto")
+        try more(t("Edit"))
+        let link = try need(field("asset.notes"), "the notes that are a link")
+        try settled(link, "the notes that are a link")
+        step = "touching a link of the notes"
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.3)).tap()
+        rest(1.5)
+        let stays = app.state == .runningForeground
+        check("C3.26", "Touching a link of the notes doesn't open it", stays)
+        try stayInFront()
+        app.typeText("!")
+        try save()
+        let touched = try now(until: { $0.world.asset("Ethereum")?.notes.contains("!") == true }).world.asset("Ethereum")?.notes ?? ""
+        check("C3.26", "… it puts the cursor in it", touched.range(of: #"^\[[^\]]+![^\]]+\]\("#, options: .regularExpression) != nil, touched)
+
+        try open()
+        try waitForLists()
+        let table = try now().world.asset("Plug Power")?.notes ?? ""
+        try openAsset("Plug Power", in: "Seeds 🌱")
+        try more(t("Edit"))
+        try rewrite("Plug", in: "asset.name")
+        let shown = field("asset.notes").value as? String ?? ""
+        check("C3.24", "Notes with a table are edited as Markdown", shown.contains("|---|---|"), shown)
+        snap("C3.25", "table")
+        try save()
+        let after = try now(until: { $0.world.asset("Plug") != nil }).world.asset("Plug")?.notes ?? ""
+        check("C3.24", "… and saved the same", !table.isEmpty && after == table, after)
     }
 }

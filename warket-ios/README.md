@@ -34,9 +34,13 @@ filtering, in the system fonts (the brand serif only in the wordmark).
   with favicons, as grouped list sections. Only web links (http and https) open,
   inside the app; a long press copies or shares a link.
 - **Asset editor**: name and ticker (ticker optional), summary (250-character
-  limit, counted like the database does), markdown notes with a live
-  Write/Preview toggle, tags, image URL, resources with their favicons (add,
-  remove, reorder).
+  limit, counted like the database does), notes, tags, image URL, resources with
+  their favicons (add, remove, reorder).
+  Notes are written with their format in sight: a bar over the keyboard has
+  heading, bold, italic, both lists and link, and typing Markdown (`- `, `# `,
+  `**bold**`) works too. They're saved as the same Markdown the web app reads. A
+  note with something the editor can't hold (a table, a list inside another, an
+  image) is edited as plain Markdown, and one nobody touches is saved as it was.
   A resource link takes the title of its page or PDF unless you write one. A
   file without a title has its name, and a page without one its address. If
   saving fails, the editor stays open with your input and shows why.
@@ -99,8 +103,11 @@ warket/
   Core/                  APIClient (server calls, VaultAccess, APIError),
                          VaultRepository, SeedPhrase, Wordlist,
                          VaultTransfer (export/import), TitleFetcher,
+                         NoteFormat (notes: Markdown to lines and back),
                          Session, Haptics, URL+WebLink
-  Components/            MarkdownText, MarkdownParser, TagEditor,
+  Components/            MarkdownText, MarkdownParser, NotesEditor (with
+                         NotesTextView, NoteLook, NoteHistory,
+                         NoteLinkSheet, FormatBar), TagEditor,
                          TagFilterMenu, View+ReadOnly, FlowLayout, ScreenAlert,
                          Skeleton (grey shapes while it loads: no spinners)
   Features/

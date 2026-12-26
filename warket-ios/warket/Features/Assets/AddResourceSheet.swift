@@ -93,16 +93,7 @@ struct AddResourceSheet: View {
         }
     }
 
-    /// True when the text, after `Resource.make` adds https:// if needed, is a web
-    /// address with a real host name (so "hello" or "tel:123" can't be saved as links).
-    private var isValidLink: Bool {
-        let candidate = Resource.make(title: "", url: url).url
-        guard !candidate.contains(where: \.isWhitespace),
-              let parsed = URL(string: candidate), parsed.isWebLink,
-              let host = parsed.host(), host.contains(".")
-        else { return false }
-        return true
-    }
+    private var isValidLink: Bool { URL.webLink(from: url) != nil }
 
     /// A grey line where the title will be, never over what someone is writing.
     private var showsSkeleton: Bool {

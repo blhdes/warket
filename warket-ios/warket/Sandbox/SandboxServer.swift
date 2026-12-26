@@ -29,7 +29,7 @@ enum SandboxServer {
         SandboxWorld.report.isShared = vault.isShared
         SandboxWorld.report.lists = sorted(vault.lists).map { list in
             SandboxWorld.Report.Group(name: list.name, tags: list.tags, assets: assets(of: list.id, in: vault).map {
-                .init(name: $0.name, ticker: $0.ticker, summary: $0.summary, notes: String($0.description.prefix(40)), image: $0.imageUrl ?? "",
+                .init(name: $0.name, ticker: $0.ticker, summary: $0.summary, notes: String($0.description.prefix(400)), image: $0.imageUrl ?? "",
                       tags: $0.tags, links: $0.resources.map { "\($0.title)|\($0.url)" })
             })
         }

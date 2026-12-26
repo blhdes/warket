@@ -92,6 +92,8 @@ struct MacChecks {
 
         check("A tag nobody pressed Add for", TagEditor.adding(" Gold ", to: ["a"]) == ["a", "gold"] && TagEditor.adding("A", to: ["a"]) == ["a"] && TagEditor.adding("  ", to: []) == [])
 
+        notes()
+
         // A toolbar ignores some styles on its menus, and nothing warns about it.
         let styles = [nil, "gold"].map { toolbarStyle(TagFilterMenu(tags: ["gold"], selection: .constant($0))) }
         check("With a tag, the filter button stands out", styles == [.plain, .prominent], "\(styles.map { $0?.rawValue ?? -1 })")
