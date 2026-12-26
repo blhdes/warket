@@ -12,18 +12,19 @@ enum SandboxScreen {
     /// Waiting for the first window: asked before there was one.
     private static var waiting: [(UIWindowScene) -> Void] = []
 
-    static func start(look: String?) {
+    static func start(look: String?, isBold: Bool) {
         NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { note in
             let scene = note.object as? UIWindowScene
-            MainActor.assumeIsolated { attach(to: scene, look: look) }
+            MainActor.assumeIsolated { attach(to: scene, look: look, isBold: isBold) }
         }
     }
 
-    private static func attach(to scene: UIWindowScene?, look: String?) {
+    private static func attach(to scene: UIWindowScene?, look: String?, isBold: Bool) {
         guard let scene, self.scene == nil else { return }
         self.scene = scene
         // Only this app: the iPhone's own light or dark mode stays as it is.
         if let look { scene.traitOverrides.userInterfaceStyle = look == "dark" ? .dark : .light }
+        if isBold { scene.traitOverrides.legibilityWeight = .bold }
         // One point in the corner, so it covers nothing and takes no taps.
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -39,6 +40,10 @@ enum SandboxScreen {
         // How the app really looks, so the robot can tell that the order worked.
         controller.registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (_: UIViewController, _) in write() }
         write()
+        // VoiceOver would read the whole line out loud: while it's on, the line isn't there.
+        NotificationCenter.default.addObserver(forName: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { controller.view.isAccessibilityElement = !UIAccessibility.isVoiceOverRunning }
+        }
         waiting.forEach { $0(scene) }
         waiting = []
     }
@@ -52,12 +57,20 @@ enum SandboxScreen {
         write()
     }
 
-    private struct Looks: Encodable { let isDark: Bool, textSize: String }
+    private struct Looks: Encodable {
+        let isDark: Bool, textSize: String
+        /// Bold text, more contrast, less transparency and less motion, as the app finds them.
+        let isBold: Bool, hasContrast: Bool, isOpaque: Bool, isStill: Bool
+    }
 
     static func write() {
         guard let controller = line?.rootViewController else { return }
         let traits = controller.traitCollection
-        let looks = Looks(isDark: traits.userInterfaceStyle == .dark, textSize: traits.preferredContentSizeCategory.rawValue)
+        let looks = Looks(
+            isDark: traits.userInterfaceStyle == .dark, textSize: traits.preferredContentSizeCategory.rawValue,
+            isBold: traits.legibilityWeight == .bold, hasContrast: traits.accessibilityContrast == .high,
+            isOpaque: UIAccessibility.isReduceTransparencyEnabled, isStill: UIAccessibility.isReduceMotionEnabled
+        )
         guard let senses = json(SandboxSenses.notes), let looks = json(looks) else { return }
         controller.view.accessibilityLabel = "{\"world\":\(world),\"senses\":\(senses),\"looks\":\(looks)}"
     }

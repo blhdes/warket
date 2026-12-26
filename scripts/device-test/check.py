@@ -178,6 +178,17 @@ def safety(app, robot, has_to_be_signed=False):
 
 # These would change something on the iPhone, or open another app.
 FORBIDDEN = ["resetAuthorizationStatus", "XCUIDevice.shared.appearance", "voiceOverService", "siriService", "XCUIApplication()", "system.open("]
+# VoiceOver is the person's own setting. Only this file turns it on, and only a check that
+# starts with `try changesSettings()` can use it: that stops without their yes for the run.
+VOICE = "Voice.swift"
+
+
+def without_a_yes(source):
+    """The checks of a file that use VoiceOver before asking whether they may."""
+    for name, body in re.findall(r"func (\w+)\([^\n]*\{\n(.*?)\n    \}\n", source, re.S):
+        used = body.find("Voice(self)")
+        if used >= 0 and not 0 <= body.find("try changesSettings()") < used:
+            yield name
 
 
 def robot_problems():
@@ -240,8 +251,12 @@ def robot_problems():
             if re.search(rf"\b{name}\b[^\n]*\.(?:tap|doubleTap|press|swipe\w+|typeText|terminate|launch)\(", source):
                 yield f"{file.name}: it touches {name}, and it may only look at it"
         for word in FORBIDDEN:
-            if word in source:
+            if word in source and not (word == "voiceOverService" and file.name == VOICE):
                 yield f"{file.name}: it uses {word}"
+        for name in without_a_yes(source):
+            yield f"{file.name}: {name} uses VoiceOver without `try changesSettings()` first"
+        if file.name == VOICE and "try robot.changesSettings()" not in source:
+            yield f"{file.name}: it turns VoiceOver on without asking whether it may"
 
     print(f"   {texts} texts and their translations looked up" + (f", and {by_variable} that can't be: their key is in a variable" if by_variable else ""))
 

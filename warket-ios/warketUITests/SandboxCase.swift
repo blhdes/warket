@@ -7,8 +7,8 @@
 //  simulator, and turns the results into one report.
 //
 //  The robot only opens the test app: the real one's code with invented data,
-//  which can't reach the iPhone's own. It never opens the real app, and never
-//  changes a setting of the iPhone.
+//  which can't reach the iPhone's own. It never opens the real app, and only
+//  changes a setting of the iPhone with its owner's yes (`changesSettings`).
 //
 
 import XCTest
@@ -34,6 +34,8 @@ class SandboxCase: XCTestCase {
         var isDark: Bool?
         /// `XXXL` is the largest without the accessibility ones, `AccessibilityXXXL` the largest of all.
         var textSize: String?
+        /// iOS's bold text.
+        var isBold = false
 
         static let usual = Look(name: "usual")
         static let light = Look(name: "light", isDark: false)
@@ -60,6 +62,7 @@ class SandboxCase: XCTestCase {
         var environment = ["SANDBOX_TEST": name]
         environment["SANDBOX_START_OVER"] = recipe
         environment["SANDBOX_LOOK"] = look.isDark.map { $0 ? "dark" : "light" }
+        environment["SANDBOX_BOLD"] = look.isBold ? "1" : nil
         environment["SANDBOX_AWAY"] = away
         environment["SANDBOX_SLOW"] = isSlow ? "1" : nil
         for (order, value) in orders { environment["SANDBOX_\(order)"] = value }
@@ -97,7 +100,10 @@ class SandboxCase: XCTestCase {
         let looks: Looks
     }
 
-    struct Looks: Decodable { let isDark: Bool, textSize: String }
+    struct Looks: Decodable {
+        let isDark: Bool, textSize: String
+        let isBold: Bool, hasContrast: Bool, isOpaque: Bool, isStill: Bool
+    }
 
     struct Senses: Decodable {
         /// The latest messages the app has said with VoiceOver, and how many in all.
@@ -234,6 +240,16 @@ class SandboxCase: XCTestCase {
             note(id, title, findings.isEmpty ? .pass : .review, findings.isEmpty ? "No findings" : findings.joined(separator: "; "))
         } catch {
             note(id, title, .review, "The audit couldn't run: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: - The iPhone's own settings
+
+    /// First thing in a check that needs one of them changed. They're the person's: without their
+    /// yes for this run (`device-test.sh --settings`, which also puts them back) it doesn't go on.
+    func changesSettings() throws {
+        guard ProcessInfo.processInfo.environment["MAY_CHANGE_SETTINGS"] == "yes" else {
+            throw Lost(description: "It changes the iPhone's settings, and nobody has said yes to that")
         }
     }
 

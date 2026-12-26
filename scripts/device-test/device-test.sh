@@ -13,6 +13,9 @@
 #   scripts/device-test/device-test.sh --go        # every section, on the iPhone
 #   scripts/device-test/device-test.sh --go 4 S09_Languages S07_Search/test2_tooFast
 #   scripts/device-test/device-test.sh --go again  # what went wrong or wasn't reached last time
+#   scripts/device-test/device-test.sh --go --settings 10   # the checks that need the iPhone's own
+#                                                  # settings changed: ⛔ only with its owner's yes
+#   scripts/device-test/device-test.sh settings-back   # puts them back, if a run was cut short
 #   scripts/device-test/device-test.sh shots       # the App Store screenshots: says what it would take
 #   scripts/device-test/device-test.sh shots --go  # takes them, in every language
 #   scripts/device-test/device-test.sh shots --go es-ES ja   # only in these
@@ -56,12 +59,14 @@ last_run() {
 
 mode="plan"
 go=""
+mayChange=""
 wanted=()
 locales=()
 for argument in "$@"; do
   case "$argument" in
     --go) go=1 ;;
-    build|report|collect|clean|shots) mode="$argument" ;;
+    --settings) mayChange=1 ;;
+    build|report|collect|clean|shots|settings-back) mode="$argument" ;;
     [a-z][a-z]|[a-z][a-z]-*)
       [ "$mode" = "shots" ] || stop "a language goes after «shots»"
       grep -q "func test_${argument//-/_}()" "$shots" || stop "there's no language $argument in $shots"
@@ -93,7 +98,16 @@ if [ -n "$go" ] && [ "$mode" = "plan" ]; then mode="go"; fi
 if [ ${#wanted[@]} -eq 0 ] && [ "$mode" != "shots" ]; then
   for file in "$checks"/S*.swift; do
     [ -e "$file" ] || stop "there are no checks yet in $checks"
+    if [ -z "$mayChange" ] && grep -q "try changesSettings()" "$file"; then
+      echo "· $(basename "$file" .swift) stays out: it changes the iPhone's settings. With its owner's yes, --settings"
+      continue
+    fi
     wanted+=("$(basename "$file" .swift)")
+  done
+fi
+if [ -z "$mayChange" ] && [ ${#wanted[@]} -gt 0 ]; then
+  for check in "${wanted[@]}"; do
+    if grep -q "try changesSettings()" "$checks/${check%%/*}.swift"; then stop "$check changes the iPhone's settings: only with its owner's yes, and then --settings"; fi
   done
 fi
 
@@ -160,7 +174,7 @@ copy_log() {
 }
 
 udid=""
-case "$mode" in plan|go|collect|shots)
+case "$mode" in plan|go|collect|shots|settings-back)
   { read -r udid; read -r model; read -r missing; } < <(find_iphone 2>/dev/null) || true
   if [ -z "$udid" ]; then echo "iPhone: none paired with this Mac."
   else echo "iPhone: $model${missing:+, $missing}."
@@ -202,7 +216,31 @@ take_turn() {
     rm -f "$turn"
     ln -sn "$mine" "$turn" 2>/dev/null || stop "another robot has just started: wait for it"
   fi
-  trap 'rm -f "$turn"' EXIT
+  trap leave EXIT
+}
+
+# However it ends: first the iPhone's settings, and then the turn.
+leave() {
+  local code=$?
+  put_back || code=1
+  rm -f "$turn"
+  exit "$code"
+}
+
+# ── The iPhone's own settings ────────────────────────────────────────────────
+
+changed=""
+change_settings() {
+  echo "== the iPhone's settings, only for this run"
+  changed=1
+  IPHONE_ID="$udid" python3 -B "$here/device_settings.py" on || stop "the iPhone didn't take them"
+}
+
+put_back() {
+  [ -n "$changed" ] || return 0
+  if IPHONE_ID="$udid" python3 -B "$here/device_settings.py" back; then changed=""; return 0; fi
+  echo "   ⚠️ the iPhone's settings are NOT back: connect it and run «device-test.sh settings-back»" >&2
+  return 1
 }
 
 # One launched from Xcode, or by a script from before the turns.
@@ -230,7 +268,7 @@ run_robot() {
   echo "== on the iPhone: ${wanted[*]}"
   echo "   Leave it unlocked and don't touch it. The first time, iOS asks for its code."
   # It says no when a check fails, and that's for the report.
-  xcodebuild test-without-building "$projectFlag" "$project" -scheme "$scheme" -configuration Sandbox \
+  TEST_RUNNER_MAY_CHANGE_SETTINGS="${mayChange:+yes}" xcodebuild test-without-building "$projectFlag" "$project" -scheme "$scheme" -configuration Sandbox \
     -destination "platform=iOS,id=$udid" -derivedDataPath "$derived" "${only[@]}" -resultBundlePath "$run/run.xcresult" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
     2>&1 | tee "$run/xcodebuild.log" | grep -E "error:|Test Case .*(passed|failed)|\*\* TEST" || true
@@ -344,6 +382,8 @@ case "$mode" in
 
   clean) clean ;;
 
+  settings-back) changed=1; put_back ;;
+
   shots) take_shots ;;
 
   go)
@@ -352,7 +392,9 @@ case "$mode" in
     [ ! -e "$run" ] || run="$run-$(date +%S)"
     mkdir -p "$run"
     build signed -destination "platform=iOS,id=$udid" -allowProvisioningUpdates
+    if [ -n "$mayChange" ]; then change_settings; fi
     run_robot "$run"
+    put_back || true
     write_report "$run"
     echo "   $((SECONDS / 60)) minutes in all"
     ;;

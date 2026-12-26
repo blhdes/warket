@@ -11,6 +11,7 @@ import UIKit
 /// - `SANDBOX_TEST`: the check's name, for the log.
 /// - `SANDBOX_START_OVER`: the recipe to start from (`normal`, `empty`…), as if just installed.
 /// - `SANDBOX_LOOK`: `light` or `dark`, without touching the iPhone's own setting.
+/// - `SANDBOX_BOLD`: iOS's bold text, only in this app.
 /// - `SANDBOX_AWAY`: what happened outside the app while it was in the background.
 /// - `SANDBOX_SLOW`: what takes long in real life takes long here too.
 /// - The app's own ones, if it needs more: `SandboxWorld.start` reads them.
@@ -38,7 +39,7 @@ enum SandboxStart {
             print("[sandbox] couldn't make the folder for the app's data: \(error)")
         }
         SandboxWorld.start(from: recipe, isSlow: wanted["SANDBOX_SLOW"] != nil, orders: wanted)
-        SandboxScreen.start(look: wanted["SANDBOX_LOOK"])
+        SandboxScreen.start(look: wanted["SANDBOX_LOOK"], isBold: wanted["SANDBOX_BOLD"] != nil)
 
         if let whileAway = wanted["SANDBOX_AWAY"] { once(whileAway) }
     }
