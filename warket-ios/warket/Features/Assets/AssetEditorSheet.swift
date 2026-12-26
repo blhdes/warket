@@ -147,6 +147,7 @@ struct AssetEditorSheet: View {
     private var imageSection: some View {
         Section("Image URL") {
             TextField("https://…", text: $imageUrl)
+                .accessibilityLabel("Image URL")
                 .accessibilityIdentifier("asset.image")
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()

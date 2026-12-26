@@ -34,6 +34,7 @@ final class NotesTextView: UITextView, UITextViewDelegate {
             view.paint(view.all)
             view.invalidateIntrinsicContentSize()
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(showCursor), name: UIResponder.keyboardDidShowNotification, object: nil)
         open([])
     }
 
@@ -355,6 +356,20 @@ final class NotesTextView: UITextView, UITextViewDelegate {
     func textViewDidChangeSelection(_ textView: UITextView) {
         guard markedTextRange == nil, textStorage.length > 0 else { return }
         refresh()
+        // Once the field has its new height, if a line was added.
+        DispatchQueue.main.async { [weak self] in self?.showCursor() }
+    }
+
+    /// iOS keeps the line being written over the keyboard, but the bar on top of it could cover it.
+    @objc private func showCursor() {
+        guard isFirstResponder, selectedRange.length == 0, let place = selectedTextRange?.end,
+              let bar = inputAccessoryView, let barWindow = bar.window, let screen = window?.screen.coordinateSpace
+        else { return }
+        let page = sequence(first: self as UIView, next: \.superview).dropFirst().lazy.compactMap { $0 as? UIScrollView }.first
+        let line = convert(caretRect(for: place), to: screen).maxY + 8
+        let hidden = line - barWindow.convert(bar.convert(bar.bounds, to: barWindow), to: screen).minY
+        guard let page, hidden > 0, hidden.isFinite else { return }
+        page.setContentOffset(CGPoint(x: page.contentOffset.x, y: page.contentOffset.y + hidden), animated: !UIAccessibility.isReduceMotionEnabled)
     }
 
     /// Deleting at the start of a list line, a title or a quote takes that away before joining lines.

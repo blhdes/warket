@@ -216,7 +216,7 @@ final class S03_Assets: SandboxCase {
 
     func test8_notesBar() throws {
         covers("C3.21", "C3.22", "C3.23", "C3.25")
-        try open()
+        try open(look: .light)
         try waitForLists()
         try newAsset(in: "Empty one")
         try write("Noted", in: "asset.name")
@@ -263,12 +263,27 @@ final class S03_Assets: SandboxCase {
     }
 
     func test9_notesKept() throws {
-        covers("C3.24", "C3.25", "C3.26")
+        covers("C3.24", "C3.25", "C3.26", "C3.28")
         try open(look: .dark)
         try waitForLists()
         try openAsset("Apple", in: "Long-term")
-        try more(t("Edit"))
-        try write("!", in: "asset.notes")
+        // Half way down the note and near its end: with the keyboard up, both lines are where the bar goes.
+        for (part, place) in [("middle", 0.5), ("end", 0.85)] {
+            try more(t("Edit"))
+            let notes = try reveal(field("asset.notes"), "the notes")
+            try settled(notes, "the notes")
+            step = "touching the \(part) of the notes"
+            let line = notes.frame.height * place
+            notes.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: place)).tap()
+            let hasKeyboard = app.keyboards.firstMatch.waitForExistence(timeout: 4)
+            rest(1)
+            let gap = app.buttons["notes.bold"].firstMatch.frame.minY - notes.frame.minY - line
+            check("C3.28", "The line touched at the \(part) stays over the bar", hasKeyboard && gap > 0, "\(Int(gap)) points over it, keyboard: \(hasKeyboard)")
+            snap("C3.28", part)
+            if part == "middle" { try closeSheet() }
+            _ = time(upTo: 4) { part == "end" || !field("asset.notes").exists }
+        }
+        app.typeText("!")
         rest(0.6)
         snap("C3.25", "dark")
         note("C3.25", "The notes and their bar look right", .review, "Look at the pictures")

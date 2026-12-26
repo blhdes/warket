@@ -53,6 +53,7 @@ struct AddResourceSheet: View {
                                 if !isEditing { autofillTitle() } // left empty after all
                             }
                             .accessibilityIdentifier("resource.title")
+                            .accessibilityLabel("Title (optional)")
                             .overlay(alignment: .leading) {
                                 if showsSkeleton { SkeletonLine(width: 180).skeleton() }
                             }
