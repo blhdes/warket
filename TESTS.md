@@ -65,6 +65,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 📸 La ficha completa se ve bien: imagen, notas con formato, etiquetas y enlaces
 - [x] 📸 El editor de activos se ve bien
 - [x] 🤖 Con cambios sin guardar, la ✕ de la hoja de un activo pregunta antes de perderlos
+- [ ] 🤖 Al añadir un enlace, el icono de su web se queda a su lado en la lista del editor
 
 ## 4. Enlaces
 
@@ -90,7 +91,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 🤖 Al importar una lista que ya existe, sus activos se juntan con los que había
 - [x] 🤖 Un archivo que no es de warket, o con un activo sin nombre, da un error claro y no cambia nada
 - [x] 🤖 Lo exportado se puede importar en una bóveda vacía, y queda igual
-- [ ] ✋ Se exporta y se importa con la app Archivos de verdad (su ventana es de iOS)
+- [x] ✋ Se exporta y se importa con la app Archivos de verdad (su ventana es de iOS)
 
 ## 7. Bloquear, borrar y About
 
@@ -124,13 +125,13 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 ## 10. A mano
 
 - [ ] ✋ Al instalar encima de la versión que hay, sigue dentro (solo se puede probar una vez)
-- [ ] ✋ La misma bóveda nueva se ve igual en el iPhone y en la web (servidor de verdad)
-- [ ] ✋ Un enlace se comparte con otra app (su menú es de iOS)
+- [x] ✋ La misma bóveda nueva se ve igual en el iPhone y en la web (servidor de verdad)
+- [x] ✋ Un enlace se comparte con otra app (su menú es de iOS)
 - [ ] ✋ El icono se ve bien en claro, oscuro, teñido y transparente
 - [ ] ✋ Las vibraciones se notan bien, y al ordenar no vibra dos veces
 - [ ] ✋ Con VoiceOver se puede crear una lista y un activo de oído
 - [ ] ✋ Con negrita, más contraste, menos transparencia y menos movimiento, todo se lee
-- [ ] ✋ Con enlaces de verdad (una noticia, X y Reddit), se guardan con su título
+- [x] ✋ Con enlaces de verdad (una noticia, X y Reddit), se guardan con su título
 
 ## 11. El título de los enlaces
 

@@ -13,8 +13,28 @@ final class S03_Assets: SandboxCase {
         try need(field("asset.name"), "the new asset's name")
     }
 
+    /// VoiceOver doesn't get the icons, so neither does the robot: it looks at the colours of two
+    /// corners of the place, where the link symbol of a missing one doesn't reach.
+    private func checkIcon(_ id: String, beside title: String) throws {
+        let name = app.staticTexts[title].firstMatch
+        try reveal(name, "the link «\(title)»")
+        let words = try settled(name, "the link «\(title)»")
+        // The address goes under the title, and the icon is halfway between the two.
+        let address = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "https://")).allElementsBoundByIndex
+            .map(\.frame).filter { $0.minY >= words.maxY - 1 }.min { $0.minY < $1.minY } ?? words
+        let icon = CGRect(x: words.minX - 32, y: (words.minY + address.maxY) / 2 - 10, width: 20, height: 20)
+        var apart: [Int] = []
+        let shows = time(upTo: 4) {
+            let picture = picture()
+            let paper = picture.color(at: CGPoint(x: words.minX - 6, y: icon.midY))
+            apart = [0.15, 0.85].map { difference(paper, picture.color(at: CGPoint(x: icon.minX + 20 * $0, y: icon.minY + 20 * $0))) }
+            return apart.allSatisfy { $0 > 60 }
+        }
+        check(id, "«\(title)» has the icon of its site beside it", shows != nil, "its corners against the row: \(apart)")
+    }
+
     func test1_create() throws {
-        covers("C3.1", "C3.2", "C3.4", "C3.6", "C3.7", "C3.8", "C3.18")
+        covers("C3.1", "C3.2", "C3.4", "C3.6", "C3.7", "C3.8", "C3.18", "C3.20")
         try open()
         try waitForLists()
         try openList("Empty one")
@@ -35,7 +55,8 @@ final class S03_Assets: SandboxCase {
         try write("https://images.example.com/sony.png", in: "asset.image")
         snap("C3.18", "editor-middle")
 
-        for (address, title) in [("news.example.com/markets", "Markets & coffee"), ("https://app.example.com", "A page made of scripts")] {
+        let links = [("news.example.com/markets", "Markets & coffee"), ("https://app.example.com", "A page made of scripts")]
+        for (address, title) in links {
             try reveal(app.buttons[t("Add Resource")].firstMatch, "Add Resource").tap()
             try write("hello", in: "resource.url")
             check("C3.8", "«hello» can't be added", !sheetButton(t("Add")).isEnabled)
@@ -49,6 +70,7 @@ final class S03_Assets: SandboxCase {
             sheetButton(t("Add")).tap()
             _ = time(upTo: 4) { !field("resource.url").exists }
         }
+        for (_, title) in links { try checkIcon("C3.20", beside: title) }
         snap("C3.18", "editor-end")
         note("C3.18", "The editor looks right", .review, "Look at the pictures")
         try save()

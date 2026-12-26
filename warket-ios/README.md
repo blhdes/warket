@@ -35,7 +35,8 @@ filtering, in the system fonts (the brand serif only in the wordmark).
   inside the app; a long press copies or shares a link.
 - **Asset editor**: name and ticker (ticker optional), summary (250-character
   limit, counted like the database does), markdown notes with a live
-  Write/Preview toggle, tags, image URL, resources (add, remove, reorder).
+  Write/Preview toggle, tags, image URL, resources with their favicons (add,
+  remove, reorder).
   A resource link takes the title of its page or PDF unless you write one. A
   file without a title has its name, and a page without one its address. If
   saving fails, the editor stays open with your input and shows why.

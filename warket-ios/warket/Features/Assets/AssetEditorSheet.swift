@@ -189,13 +189,16 @@ struct AssetEditorSheet: View {
     private var resourcesSection: some View {
         Section {
             ForEach($resources) { $item in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.resource.title.isEmpty ? item.resource.url : item.resource.title)
-                        .lineLimit(textSize.isAccessibilitySize ? nil : 1)
-                    Text(item.resource.url)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                HStack(spacing: 12) {
+                    Favicon(address: item.resource.favicon)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.resource.title.isEmpty ? item.resource.url : item.resource.title)
+                            .lineLimit(textSize.isAccessibilitySize ? nil : 1)
+                        Text(item.resource.url)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
             }
             .onDelete { resources.remove(atOffsets: $0) }

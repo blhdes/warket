@@ -12,7 +12,6 @@ struct AssetDetailView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
-    @ScaledMetric(relativeTo: .body) private var faviconSize: CGFloat = 20
 
     @State private var editing = false
     @State private var confirmingDelete = false
@@ -126,7 +125,7 @@ struct AssetDetailView: View {
             openURL(url, prefersInApp: true)
         } label: {
             HStack(spacing: 12) {
-                favicon(resource.favicon)
+                Favicon(address: resource.favicon)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(resource.title.isEmpty ? resource.url : resource.title)
                         .foregroundStyle(.primary)
@@ -149,30 +148,6 @@ struct AssetDetailView: View {
                 ShareLink(item: url)
             }
         }
-    }
-
-    // MARK: Helpers
-
-    private func favicon(_ raw: String) -> some View {
-        Group {
-            if !raw.isEmpty, let url = URL(string: raw) {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFit()
-                    } else {
-                        faviconPlaceholder
-                    }
-                }
-            } else {
-                faviconPlaceholder
-            }
-        }
-        .frame(width: faviconSize, height: faviconSize)
-        .accessibilityHidden(true)
-    }
-
-    private var faviconPlaceholder: some View {
-        Image(systemName: "link").font(.caption).foregroundStyle(Color.secondary)
     }
 
     // MARK: Actions
