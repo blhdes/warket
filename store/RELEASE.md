@@ -6,19 +6,21 @@
 > This is audit plan Session 9. The plan (`.claude/plans/audit-plan.md`, local only) adds Session 8b, a new
 > logo and Icon Composer icon, between phase 3 and phase 4 here.
 
-## Next session (saved 2026-12-26)
+## Next session (saved 2026-12-27): the whole release
 
-The native redesign (purism plan S1-S6, `.claude/plans/purism-plan.md`) is done on six chained branches,
-`purism/s1-quitar-lo-web` to `purism/s6-pulido`, not merged to `main` yet. Screenshots can start once it is.
+The app is finished and tested: `TESTS.md` 122 of 122, on branch `feat/warket-pruebas`, pushed. In this order, each
+step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sends.
 
-1. Test list `TESTS.md` (122 boxes, 114 for the robot, 8 by hand), on branch `feat/warket-pruebas`, which starts at
-   `purism/s6-pulido`. All ticked on 2026-12-27. Left: merge into `main`.
-   State: vault `Projects/warket-native/Phases/pruebas-robot.md`.
-2. Merging publishes `public/privacy.html` and `public/support.html`, which changed with the app (page titles, button
-   names): put the day it goes live in "Effective".
-3. Owner: press Publicar on the App Privacy page.
-4. Then: review notes (`store/review-notes.txt`, a draft since 2026-12-25; `{{DEMO_SHARE_KEY}}` comes from
-   `store/demo-vault.env` when sending), screenshots with the robot (`device-test.sh shots`), build, submit.
+1. ⬜ **Screenshots.** The plan is under "4. Screenshots" and waits for your yes. Then the robot takes them on the
+   iPhone 13 (`scripts/device-test/device-test.sh shots --go`), a workshop to choose how they look, and the final ones.
+2. ⬜ **`main`.** Put the day in "Effective" (`public/privacy.html`), merge and push. It goes in without conflicts, and it
+   publishes the website: new logo, privacy and support pages.
+3. 👉 **App Privacy.** You press Publicar: https://appstoreconnect.apple.com/apps/6834424963/appPrivacy
+4. ⬜ `store/publish.sh review --go`: contact, notes and manual release. Apple has "release on its own after approval" now.
+5. ⬜ `store/publish.sh shots --go`
+6. ⬜ `store/publish.sh build`, and then with `--go`: archive, check, upload. Install it from TestFlight and open it once.
+7. ⬜ `store/publish.sh check` has to come back without errors. Then `store/publish.sh submit --go`.
+8. ⬜ Approved: you say when, and `asc versions release --version-id 06462626-b774-4560-a00e-e8a13f49e4fe --confirm`.
 
 ## Quick reference
 
@@ -92,17 +94,30 @@ The native redesign (purism plan S1-S6, `.claude/plans/purism-plan.md`) is done 
 Session 8b done 2026-11-18 (Dial, commit `f205709`). Logo workshop (8b.1): https://claude.ai/artifact/TFD8q1ZfsXZp5Epb1wBUcK
 Simpler since 2026-12-26: a ring and one teal notch, on white. Workshop: https://claude.ai/artifact/Gdw356rtbfMavWDdoafoH8
 
-- ⬜ Demo mode and demo content (rights checked)
-- ⬜ Capture UI test runs on the iPhone
-- ⬜ Koubou template and captions
+Proposal (2026-12-27), waiting for your yes. English only, five pictures, 1206 × 2622:
+
+| # | Screen | Look | Caption |
+|---|---|---|---|
+| 1 | Lists, full | light | everything you follow |
+| 2 | An asset: notes and links | light | and why you follow it |
+| 3 | The 12 words | dark | no account. just 12 words |
+| 4 | Notes being written, with the format bar | light | write it your way |
+| 5 | Lists as a grid | dark | all of it at a glance |
+
+Invented vault, a recipe of its own (`store`): no real companies and no logos. Funds, gold, bitcoin, a flat by the sea,
+a small coffee roaster that doesn't exist. Icons drawn by code, invented links.
+
+- ⬜ Demo content (recipe `store`)
+- ⬜ `StoreShots.swift`, run on the iPhone 13
+- ⬜ Workshop with the real captures, then composed with HyperFrames
 - ⬜ Validated and uploaded
 
 ## 5. Build and submit
 
-- ⬜ Final testing on the iPhone (by you): plan sections S6 and S8 owner tests
-- ⬜ Archive and upload
+- ✅ Tested on the iPhone 13, by the robot and by you: `TESTS.md`, 122 of 122 (2026-12-27)
+- ⬜ Archive and upload: `store/publish.sh build`
 - ⬜ TestFlight check
-- ⬜ Review notes
+- ⏳ Review notes: read again against the app on 2026-12-27, all true. Not sent: `store/publish.sh review`
 - ⬜ Submitted
 - ⬜ Released
 
@@ -128,3 +143,4 @@ Simpler since 2026-12-26: a ring and one teal notch, on white. Workshop: https:/
 - 2026-11-18: New logo (Session 8b, Dial) committed `f205709`. With your OK: `fix/audit-session-9` fast-forwarded into `main` and pushed (deploys the website with /privacy, /support and the new favicons). Demo vault created for App Review, keys in `store/demo-vault.env`.
 - 2026-12-25: `asc validate`: the same 3 blocking (review details, screenshots, build). Test list, test app with invented data and robot (skill `swift-device-test`), run on the iPhone 13: all of the robot's 103 boxes ticked, the other 9 are by hand. Link titles take two lines, and the ✕ of an editor asks before losing changes. Fixed on the way: a tag typed without pressing Add was lost on save, a swipe closed a sheet with unsaved changes, links kept their address instead of the page's title, names cut with the largest text, and a filter that didn't show on its button. No spinners and no pull to refresh any more. Schemes now live in `project.yml`: the App Store build no longer carries test-coverage code (3.3 → 2.6 MB).
 - 2026-12-26: The real app (1.0.0, build 1) is on the iPhone 13 since 2026-12-25, installed only, not opened yet. Fixed: after importing a single list it said "1 lists, 1 assets" (the installed one still does, and so does the website, `src/pages/VaultPage.tsx`). The robot let it through and now reads the whole sentence: its box is open until section 6 runs again.
+- 2026-12-27: Test list finished. The website also says "1 list, 1 asset" now, after an export too (`34bfe36`). Store copy, review notes and support page read again against the app: all true. The demo vault answers with its 11 lists. `store/publish.sh` written: every step rehearses unless it gets `--go`. Nothing sent to Apple, `main` untouched.
