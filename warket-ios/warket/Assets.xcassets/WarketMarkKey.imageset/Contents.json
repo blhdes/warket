@@ -3,6 +3,16 @@
     {
       "filename" : "warket-mark-key.svg",
       "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "warket-mark-key-dark.svg",
+      "idiom" : "universal"
     }
   ],
   "info" : {

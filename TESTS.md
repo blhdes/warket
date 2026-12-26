@@ -7,7 +7,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 
 ## 1. Las 12 palabras
 
-- [x] 📸 La primera pantalla se lee bien, con su logo y su título
+- [ ] 📸 La primera pantalla se lee bien, con su logo y su título
 - [x] 🤖 «Access Vault» está apagado mientras no hay nada escrito
 - [x] 🤖 «Generate New Phrase» escribe 12 palabras, distintas cada vez
 - [x] 🤖 Con palabras nuevas no se puede entrar hasta marcar «I saved my 12 words»

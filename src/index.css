@@ -49,6 +49,7 @@
 
   /* ── Accent (deep teal) ──────────────────────────────── */
   --accent: #2a9d8f;
+  --mark-accent: #3cc4b3;
   --accent-hover: #228377;
   --accent-subtle: rgba(42, 157, 143, 0.12);
   --accent-glow: rgba(42, 157, 143, 0.25);
@@ -101,6 +102,7 @@
 
   /* ── Accent (deep teal for contrast) ─────────────────── */
   --accent: #1a8377;
+  --mark-accent: #1a8377;
   --accent-hover: #146d63;
   --accent-subtle: rgba(26, 131, 119, 0.08);
   --accent-glow: rgba(26, 131, 119, 0.2);

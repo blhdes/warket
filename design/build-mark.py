@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Builds every warket mark file from the workshop line (Session 8b, 2026-11-18).
+"""Builds every warket mark file from the workshop line (2026-12-26).
 
-    mark=A ring=0.310 rim=0.075 tick=0.070 stroke=0.045 key=0 dot=0.070
-    caps=round accent=#3CC4B3 bg=#2A9D8F ink=#08090D pad=0.10
+    icono: notches=1 ring=0.310 rim=0.060 tick=0.090 stroke=0.060 dot=0.000
+    accent=#2A9D8F bg=#FFFFFF ink=#08090D shadow=on logo=same
 
-Direction A, "Dial": a safe's dial with twelve notches, one in colour. Your
-12 words, one key. Workshop: https://claude.ai/artifact/TFD8q1ZfsXZp5Epb1wBUcK
+A safe's dial, down to its ring and one notch in colour: the key.
+Workshop: https://claude.ai/artifact/Gdw356rtbfMavWDdoafoH8
+The first one (2026-11-18) had twelve notches and a dot, on teal:
+https://claude.ai/artifact/TFD8q1ZfsXZp5Epb1wBUcK
 
 Sizes are fractions of the 1024 canvas (ring and dot are radii). The geometry
 copies the workshop's drawing code exactly. Strokes are turned into filled
@@ -25,8 +27,12 @@ ICON_ASSETS = IOS / "AppIcon.icon/Assets"
 
 # The line, as numbers.
 U, C = 1024, 512
-RING, RIM, TICK, STROKE, KEY, DOT, PAD = 0.310, 0.075, 0.070, 0.045, 0, 0.070, 0.10
-ACCENT, BG, INK = "#3CC4B3", "#2A9D8F", "#08090D"
+NOTCH_COUNT, RING, RIM, TICK, STROKE, DOT, PAD = 1, 0.310, 0.060, 0.090, 0.060, 0.0, 0.10
+KEY = 0  # the notch in colour: the top one
+ACCENT, BG, INK = "#2A9D8F", "#FFFFFF", "#08090D"
+# Inside the app the key is a shade darker on light and brighter on dark. The website
+# has the same two in `--mark-accent` (src/index.css).
+ACCENT_LIGHT, ACCENT_DARK = "#1A8377", "#3CC4B3"
 
 R, RW, T, W, D = RING * U, RIM * U, TICK * U, STROKE * U, DOT * U
 # Notches hang inside the rim, like the markings on a safe's dial.
@@ -54,7 +60,7 @@ def circle(r: float, clockwise: bool = True) -> str:
 
 def notch(i: int) -> str:
     """A line with round ends from INNER to OUTER, as a filled stadium."""
-    deg = -90 + i * 30  # 0 is the top notch, then clockwise
+    deg = -90 + i * 360 / NOTCH_COUNT  # 0 is the top notch, then clockwise
     ux, uy = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     px, py = -uy * W / 2, ux * W / 2  # half the width, across the line
     x0, y0 = xy(INNER, deg)
@@ -71,8 +77,8 @@ def notch(i: int) -> str:
 # The rim is a ring: the outer circle one way, the inner circle the other way,
 # so it stays hollow under both fill rules.
 RIM_PATH = circle(R + RW / 2) + circle(R - RW / 2, clockwise=False)
-NOTCHES = "".join(notch(i) for i in range(12) if i != KEY)
-DIAL_PATH = RIM_PATH + NOTCHES + circle(D)  # everything in ink
+NOTCHES = "".join(notch(i) for i in range(NOTCH_COUNT) if i != KEY)
+DIAL_PATH = RIM_PATH + NOTCHES + (circle(D) if D else "")  # everything in ink
 KEY_PATH = notch(KEY)  # the one notch in the accent colour
 
 # In-app crop: the mark plus PAD of empty margin on each side.
@@ -96,11 +102,19 @@ def write(path: Path, text: str) -> None:
     print("wrote", path.relative_to(ROOT))
 
 
-def image_set(name: str, svg_name: str, svg_text: str, template: bool) -> None:
+def image_set(name: str, svg_name: str, svg_text: str, template: bool, dark: str = "") -> None:
     folder = ASSETS / f"{name}.imageset"
     write(folder / svg_name, svg_text)
+    images = [{"filename": svg_name, "idiom": "universal"}]
+    if dark:
+        dark_name = svg_name.replace(".svg", "-dark.svg")
+        write(folder / dark_name, dark)
+        images.append({
+            "appearances": [{"appearance": "luminosity", "value": "dark"}],
+            "filename": dark_name, "idiom": "universal",
+        })
     contents = {
-        "images": [{"filename": svg_name, "idiom": "universal"}],
+        "images": images,
         "info": {"author": "xcode", "version": 1},
         "properties": {
             "preserves-vector-representation": True,
@@ -110,8 +124,8 @@ def image_set(name: str, svg_name: str, svg_text: str, template: bool) -> None:
     write(folder / "Contents.json", json.dumps(contents, indent=2, separators=(",", " : ")) + "\n")
 
 
-# Icon Composer layers: full 1024 canvas, back to front. The background (BG)
-# is a fill colour in AppIcon.icon/icon.json, not a file.
+# Icon Composer layers: full 1024 canvas, back to front. The background (BG) and the
+# colours for dark and tinted are in AppIcon.icon/icon.json, not in a file.
 for name, fill, d in (("1-dial.svg", INK, DIAL_PATH), ("2-key.svg", ACCENT, KEY_PATH)):
     write(DESIGN / "icon-layers" / name, svg(FULL, U, (fill, d)))
     write(ICON_ASSETS / name, svg(FULL, U, (fill, d)))
@@ -121,9 +135,12 @@ write(DESIGN / "warket-mark.svg", svg(CROP, CROPPED, ("#000000", DIAL_PATH), ("#
 write(DESIGN / "warket-mark-color.svg", svg(CROP, CROPPED, ("#000000", DIAL_PATH), (ACCENT, KEY_PATH)))
 
 # In-app: two layers sharing one crop so they stack exactly. The dial is a
-# template (follows the text colour); the key keeps its colour.
+# template (follows the text colour); the key has a colour for light and one for dark.
 image_set("WarketMarkDial", "warket-mark-dial.svg", svg(CROP, CROPPED, ("#000000", DIAL_PATH)), template=True)
-image_set("WarketMarkKey", "warket-mark-key.svg", svg(CROP, CROPPED, (ACCENT, KEY_PATH)), template=False)
+image_set(
+    "WarketMarkKey", "warket-mark-key.svg", svg(CROP, CROPPED, (ACCENT_LIGHT, KEY_PATH)), template=False,
+    dark=svg(CROP, CROPPED, (ACCENT_DARK, KEY_PATH)),
+)
 
 # Website: the vector favicon is the app icon, square tile with rounded corners.
 radius = 0.225 * U
@@ -141,6 +158,5 @@ ts = (
     f"export const MARK_VIEW_BOX = '{CROP}'\n"
     f"export const MARK_DIAL_PATH = '{DIAL_PATH}'\n"
     f"export const MARK_KEY_PATH = '{KEY_PATH}'\n"
-    f"export const MARK_ACCENT = '{ACCENT}'\n"
 )
 write(ROOT / "src/components/logoMark.ts", ts)

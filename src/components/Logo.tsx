@@ -1,4 +1,4 @@
-import { MARK_ACCENT, MARK_DIAL_PATH, MARK_KEY_PATH, MARK_VIEW_BOX } from './logoMark'
+import { MARK_DIAL_PATH, MARK_KEY_PATH, MARK_VIEW_BOX } from './logoMark'
 
 interface LogoProps {
   size?: number
@@ -17,7 +17,7 @@ export default function Logo({ size = 24, style }: LogoProps) {
       aria-hidden="true"
     >
       <path d={MARK_DIAL_PATH} fill="currentColor" />
-      <path d={MARK_KEY_PATH} fill={MARK_ACCENT} />
+      <path d={MARK_KEY_PATH} fill="var(--mark-accent)" />
     </svg>
   )
 }

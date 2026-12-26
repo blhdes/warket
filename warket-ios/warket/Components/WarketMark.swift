@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The warket dial. Two layers drawn by `design/build-mark.py` that share one crop,
-/// so they stack exactly: the dial follows the text colour, the key notch keeps its teal.
+/// so they stack exactly: the dial follows the text colour, the key notch is teal.
 struct WarketMark: View {
     var size: CGFloat
 

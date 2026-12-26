@@ -170,7 +170,7 @@ Defined in `server/src/db/schema.ts` (D1, SQLite). Data is stored as plain text,
 
 ### Logo
 
-Dial: a safe's dial with twelve notches, one in teal. Your 12 words, one key. Every logo file is written by `design/build-mark.py` from one workshop line. On the web the dial uses `currentColor` and the key notch keeps its teal.
+Dial: a safe's dial, down to its ring and one teal notch, the key. Every logo file is written by `design/build-mark.py` from one workshop line. On the web the dial uses `currentColor` and the key notch `--mark-accent`.
 
 ### Favicon
 
@@ -208,7 +208,7 @@ Transparent background with a subtle teal-tinted rounded rectangle (`fill="#2a9d
 ```
 warket/
 ├── public/
-│   ├── favicon.svg              # Dial logo on a teal tile (from design/build-mark.py)
+│   ├── favicon.svg              # Dial logo on a white tile (from design/build-mark.py)
 │   ├── favicon.ico
 │   ├── favicon-16x16.png
 │   ├── favicon-32x32.png
@@ -459,7 +459,7 @@ MIT License. See `LICENSE` file for details.
 - **Design & Development**: Built with care for privacy and premium UX
 - **Fonts**: Instrument Serif (Google Fonts), General Sans (Fontshare), JetBrains Mono
 - **Icons**: Heroicons
-- **Logo**: Dial with twelve notches, one in teal (`design/build-mark.py`)
+- **Logo**: Dial, a ring with one teal notch (`design/build-mark.py`)
 
 ---
 
