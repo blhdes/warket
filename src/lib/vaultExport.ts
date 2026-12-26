@@ -78,3 +78,8 @@ export function validateImportData(data: unknown): { valid: boolean; error?: str
 
   return { valid: true }
 }
+
+/** «1 list, 2 assets», for what's said after an export or an import. */
+export function describeCounts(lists: number, assets: number): string {
+  return `${lists} ${lists === 1 ? 'list' : 'lists'}, ${assets} ${assets === 1 ? 'asset' : 'assets'}`
+}

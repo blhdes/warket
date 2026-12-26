@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { createVaultApi, errorMessage } from '../lib/api'
-import { validateImportData, type VaultExport } from '../lib/vaultExport'
+import { describeCounts, validateImportData, type VaultExport } from '../lib/vaultExport'
 import { toast } from '../components/Toast'
 import ToastContainer from '../components/Toast'
 import ListsView from '../features/lists/ListsView'
@@ -82,7 +82,7 @@ export default function VaultPage() {
 
       // The server checks every field again and imports all or nothing.
       const result = await api.importVault(data as VaultExport)
-      toast(`Imported ${result.lists_imported} lists, ${result.assets_imported} assets`, 'success')
+      toast(`Imported ${describeCounts(result.lists_imported, result.assets_imported)}`, 'success')
       setListKey(k => k + 1)
     } catch (e) {
       console.error('Import failed', e)

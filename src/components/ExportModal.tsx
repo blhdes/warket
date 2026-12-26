@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { VaultList } from '../lib/types'
 import { errorMessage, type VaultApi } from '../lib/api'
-import { downloadExport } from '../lib/vaultExport'
+import { describeCounts, downloadExport } from '../lib/vaultExport'
 import Modal from './Modal'
 import { toast } from './Toast'
 
@@ -60,7 +60,7 @@ export default function ExportModal({ open, onClose, api }: Props) {
       // No ids means "everything", which also keeps the address short for big vaults.
       const listIds = selected.size === lists.length ? undefined : Array.from(selected)
       const result = downloadExport(await api.exportVault(listIds))
-      toast(`Exported ${result.listsExported} lists, ${result.assetsExported} assets`, 'success')
+      toast(`Exported ${describeCounts(result.listsExported, result.assetsExported)}`, 'success')
       onClose()
     } catch (e) {
       console.error('Export failed', e)
