@@ -134,8 +134,8 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] ✋ Al instalar encima de la versión que hay, sigue dentro (solo se puede probar una vez)
 - [x] ✋ La misma bóveda nueva se ve igual en el iPhone y en la web (servidor de verdad)
 - [x] ✋ Un enlace se comparte con otra app (su menú es de iOS)
-- [ ] ✋ El icono se ve bien en claro, oscuro, teñido y transparente
-- [ ] ✋ Las vibraciones se notan bien, y al ordenar no vibra dos veces
+- [x] ✋ El icono se ve bien en claro, oscuro, teñido y transparente
+- [x] ✋ Las vibraciones se notan bien, y al ordenar no vibra dos veces
 - [ ] ✋ Con VoiceOver se puede crear una lista y un activo de oído
 - [ ] ✋ Con negrita, más contraste, menos transparencia y menos movimiento, todo se lee
 - [x] ✋ Con enlaces de verdad (una noticia, X y Reddit), se guardan con su título
