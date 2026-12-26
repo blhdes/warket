@@ -140,7 +140,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 🤖 Con VoiceOver se puede crear una lista y un activo de oído
 - [x] 📸 Con más contraste, menos transparencia y menos movimiento, todo se lee
 - [x] ✋ Con enlaces de verdad (una noticia, X y Reddit), se guardan con su título
-- [ ] ✋ Con la negrita de iOS, todo se lee
+- [x] ✋ Con la negrita de iOS, todo se lee
 
 ## 11. El título de los enlaces
 
