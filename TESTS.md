@@ -131,7 +131,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 
 ## 10. A mano
 
-- [ ] ✋ Al instalar encima de la versión que hay, sigue dentro (solo se puede probar una vez)
+- [x] ✋ Al instalar encima de la versión que hay, sigue dentro (solo se puede probar una vez)
 - [x] ✋ La misma bóveda nueva se ve igual en el iPhone y en la web (servidor de verdad)
 - [x] ✋ Un enlace se comparte con otra app (su menú es de iOS)
 - [ ] ✋ El icono se ve bien en claro, oscuro, teñido y transparente

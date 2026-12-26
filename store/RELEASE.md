@@ -12,7 +12,7 @@ The native redesign (purism plan S1-S6, `.claude/plans/purism-plan.md`) is done 
 `purism/s1-quitar-lo-web` to `purism/s6-pulido`, not merged to `main` yet. Screenshots can start once it is.
 
 1. Test list `TESTS.md` (120 boxes, 111 for the robot, 9 by hand), on branch `feat/warket-pruebas`, which starts at
-   `purism/s6-pulido`. 115 are ticked: all of the robot's. Left: 5 by hand, then merge into `main`.
+   `purism/s6-pulido`. 116 are ticked: all of the robot's. Left: 4 by hand, then merge into `main`.
    State: vault `Projects/warket-native/Phases/pruebas-robot.md`.
 2. Merging publishes `public/privacy.html` and `public/support.html`, which changed with the app (page titles, button
    names): put the day it goes live in "Effective".
