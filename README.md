@@ -379,7 +379,113 @@ npm run preview  # Preview production build
 - Click the **Import** button (up-arrow icon) in the vault header
 - Select a `.json` file
 - New lists are added after existing ones
-- If a list with the same name already exists, assets are merged into it
+- If a list with the same name already exists, the file's assets are added at the end of it
+
+You can also write that file yourself: see [Writing Lists as JSON](#writing-lists-as-json).
+
+### Writing Lists as JSON
+
+Exports and imports use the same file, on the website and on the iPhone. You can write one by hand, with a script or from a spreadsheet, import it, and see it as normal lists in the app.
+
+**The smallest file that works:**
+
+```json
+{
+  "version": 1,
+  "app": "warket",
+  "exported_at": "2026-12-27",
+  "lists": [
+    {
+      "name": "gold & other metals",
+      "assets": [
+        { "name": "Gold" },
+        { "name": "Silver" }
+      ]
+    }
+  ]
+}
+```
+
+**A file with everything:**
+
+```json
+{
+  "version": 1,
+  "app": "warket",
+  "exported_at": "2026-12-27",
+  "lists": [
+    {
+      "name": "gold & other metals",
+      "tags": ["safe", "macro"],
+      "assets": [
+        {
+          "name": "Gold",
+          "ticker": "XAU",
+          "summary": "The one that does nothing, and that's the point.",
+          "description": "## Why I follow it\n\nCentral banks buy **a lot** of it. *Why now?*\n\n- Read the quarterly report\n- Never more than 5%\n\n> No decisions on a Monday.",
+          "tags": ["safe", "slow"],
+          "resources": [
+            {
+              "title": "Gold Demand Trends",
+              "url": "https://www.gold.org/goldhub/research/gold-demand-trends",
+              "favicon": "https://www.google.com/s2/favicons?domain=www.gold.org&sz=32"
+            }
+          ],
+          "image_url": "https://example.com/gold.png"
+        }
+      ]
+    }
+  ]
+}
+```
+
+**The file**
+
+| Field | Needed | What it is |
+|---|---|---|
+| `version` | yes | Always `1` |
+| `app` | yes | Always `"warket"` |
+| `exported_at` | yes | A date, as text. It's only for you |
+| `lists` | yes | Your lists, in the order you want to see them. Up to 500 in a vault |
+
+The website also takes a file without `app` and `exported_at`. The iPhone app doesn't, so write all four.
+
+**Each list**
+
+| Field | Needed | What it is |
+|---|---|---|
+| `name` | yes | Up to 200 characters |
+| `tags` | no | Up to 30, of 40 characters each. Without `#`. They're saved in lowercase |
+| `assets` | yes | Its assets, in order. Up to 2,000. An empty list is `[]` |
+
+**Each asset**
+
+| Field | Needed | What it is |
+|---|---|---|
+| `name` | yes | Up to 200 characters |
+| `ticker` | no | Up to 20 characters. It's saved in capitals |
+| `summary` | no | The short line under the name. Up to 250 characters |
+| `description` | no | The notes, in Markdown: `## Title`, `**bold**`, `*italic*`, `- item`, `1. item`, `> quote`, `[text](https://…)`. A new line is written `\n`. Up to 100,000 characters |
+| `tags` | no | Like a list's |
+| `resources` | no | Up to 100 links: `title`, `url` (starting with `https://`) and `favicon`, the site's small icon. Without `favicon` the iPhone app shows a plain symbol |
+| `image_url` | no | The address of an image on the web |
+
+**Good to know**
+
+- It's plain JSON: text goes in double quotes, and there are no comments and no comma after the last item. The file can be up to 2 MB.
+- It's all or nothing. If something is wrong, nothing is saved, and the message says where: `List 2, asset 3: summary is longer than 250 characters`.
+- An export doesn't have your 12 words in it. Don't add them to a file either.
+
+**Changing lists you already have**
+
+An import only adds. It never changes or deletes what's in the vault, so importing the same list twice gives you every asset twice. To update a list:
+
+1. Export it, and keep that file as a copy.
+2. Change the file.
+3. Delete that list in the app.
+4. Import the file. The list comes back at the end, and you can drag it to its place.
+
+To only add assets, write a file with the same list name and just the new ones. They go to the end of that list, and its tags stay as they were.
 
 ### Managing Lists
 
