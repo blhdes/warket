@@ -13,8 +13,9 @@ step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sen
 
 1. ✅ **Screenshots and Spanish.** Texts and seven pictures in en-US, es-ES and es-MX, all in the listing (2026-12-27, your OK).
 2. ✅ **`main`.** Merged and the website published, with privacy and support pages (2026-12-27, your OK).
-3. 👉 **App Privacy.** You press Publicar: https://appstoreconnect.apple.com/apps/6834424963/appPrivacy
-4. ⬜ `store/publish.sh review --go`: contact, notes and manual release. Apple has "release on its own after approval" now.
+3. ⏳ **App Privacy.** You asked Claude to press Publicar (2026-12-27). Chrome's session in App Store Connect had expired:
+   👉 you sign in, and Claude checks the answers and publishes. https://appstoreconnect.apple.com/apps/6834424963/appPrivacy
+4. ✅ `store/publish.sh review --go`: contact, notes and manual release, sent (2026-12-27, your OK).
 5. ✅ `store/publish.sh shots --go`: done with step 1
 6. ⬜ `store/publish.sh build`, and then with `--go`: archive, check, upload. Install it from TestFlight and open it once.
 7. ⬜ `store/publish.sh check` has to come back without errors. Then `store/publish.sh submit --go`.
@@ -172,3 +173,4 @@ The pictures and where each one comes from: `~/Pictures/Warket capturas/` (`orig
 - 2026-12-27: Committed and pushed (`78da1ab`, `bc4c4a6`, `548c2bd`). English pictures uploaded, 7 of 7 complete. Spanish texts and pictures made for es-ES and es-MX, not sent. The texts are rehearsed. The pictures can't be until the texts create each language.
 - 2026-12-27: Sent with your OK: Spanish texts (es-ES and es-MX, no changes left) and their 14 pictures, all complete. `asc validate`: 2 blocking left, the App Review details and the build.
 - 2026-12-27: Merged into `main` with your OK and the website published: privacy (27 December 2026), support, new logo and the 496-word generator, checked live. README: how to write lists as JSON and import them. An import only adds: it doesn't update what's there.
+- 2026-12-27: App Review details sent with your OK, manual release on. Apple asked for a demo user and password: `demoAccountRequired` is false now (warket has no accounts; the share key is in the notes), and `publish.sh` sends it. `asc validate`: 1 blocking left, the build.

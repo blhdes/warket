@@ -50,7 +50,7 @@ case "$step" in
     [ -n "$CONTACT_EMAIL" ] && [ -n "$CONTACT_PHONE" ] || stop "store/contact.env isn't complete"
     [ -n "$go" ] || { echo "It would send them, and set the release to manual."; exit 0; }
     asc review details-create --version-id "$versionID" --contact-first-name "Alejandro" --contact-last-name "Gómez Urrea" \
-      --contact-email "$CONTACT_EMAIL" --contact-phone "$CONTACT_PHONE" --notes "$notes" --if-exists update >/dev/null
+      --contact-email "$CONTACT_EMAIL" --contact-phone "$CONTACT_PHONE" --demo-account-required=false --notes "$notes" --if-exists update >/dev/null
     asc versions update --version-id "$versionID" --release-type MANUAL >/dev/null
     echo "Sent." ;;
 
