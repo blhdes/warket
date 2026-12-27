@@ -51,7 +51,7 @@ App.tsx
 ### Feature Modules
 
 Code is organized by feature under `src/features/`:
-- `auth/` — seed phrase generation (own 534-word list), SHA-256 hashing
+- `auth/` — seed phrase generation (own 496-word list), SHA-256 hashing
 - `assets/` — asset cards, list view, add/edit modals
 - `lists/` — lists grid, CRUD, search/filter
 
