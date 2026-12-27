@@ -8,11 +8,11 @@
 
 ## Next session (saved 2026-12-27): the whole release
 
-The app is finished and tested: `TESTS.md` 122 of 122, on branch `feat/warket-pruebas`, pushed. In this order, each
+The app is finished and tested: `TESTS.md` 123 of 123, on branch `feat/warket-pruebas`, pushed. In this order, each
 step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sends.
 
-1. ⬜ **Screenshots.** The plan is under "4. Screenshots" and waits for your yes. Then the robot takes them on the
-   iPhone 13 (`scripts/device-test/device-test.sh shots --go`), a workshop to choose how they look, and the final ones.
+1. ⏳ **Screenshots.** The seven are made (2026-12-27), in `store/screenshots/final/en-US/iphone/`. With your yes,
+   `store/publish.sh shots --go` uploads them.
 2. ⬜ **`main`.** Put the day in "Effective" (`public/privacy.html`), merge and push. It goes in without conflicts, and it
    publishes the website: new logo, privacy and support pages.
 3. 👉 **App Privacy.** You press Publicar: https://appstoreconnect.apple.com/apps/6834424963/appPrivacy
@@ -61,6 +61,8 @@ step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sen
 - 2026-11-13: Store version `1.0.0`, the same as `MARKETING_VERSION` (Apple created it as 1.0; renamed with your OK).
 - 2026-11-13: Store name `warket: Private Watchlist`, English listing only (the app is English only). Your picks.
 - 2026-11-13: Public contact on the support and privacy pages: your personal Gmail, as for VILLE (your choice, knowing it's public). App Review contact copied from VILLE into `store/contact.env` (gitignored).
+- 2026-12-27: Real logos in the screenshots, few and small, and real links (your pick, knowing Apple may refuse them). See "4. Screenshots".
+- 2026-12-27: 38 unpleasant words taken out of the generator of the 12 words (abuse, bastard, beheaded…), in the app and the website: 496 are left (107 bits). Vaults that exist aren't affected: any 12 words still open theirs.
 - 2026-11-13: The pages load no web fonts and no scripts, so opening the privacy policy contacts nobody but Vercel.
 
 ## 1. Foundations
@@ -94,27 +96,48 @@ step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sen
 Session 8b done 2026-11-18 (Dial, commit `f205709`). Logo workshop (8b.1): https://claude.ai/artifact/TFD8q1ZfsXZp5Epb1wBUcK
 Simpler since 2026-12-26: a ring and one teal notch, on white. Workshop: https://claude.ai/artifact/Gdw356rtbfMavWDdoafoH8
 
-Proposal (2026-12-27), waiting for your yes. English only, five pictures, 1206 × 2622:
+Plan (your yes, 2026-12-27): seven pictures, English only, 1206 × 2622, as if after months of research. The order sells: the
+first three are what's seen in search. The captions are proposals until the workshop.
 
-| # | Screen | Look | Caption |
-|---|---|---|---|
-| 1 | Lists, full | light | everything you follow |
-| 2 | An asset: notes and links | light | and why you follow it |
-| 3 | The 12 words | dark | no account. just 12 words |
-| 4 | Notes being written, with the format bar | light | write it your way |
-| 5 | Lists as a grid | dark | all of it at a glance |
+| # | Capture | Screen | Look | Caption |
+|---|---|---|---|---|
+| 1 | `core` | A list with real logos | light | one watchlist / for everything |
+| 2 | `gold` | Gold: photo, notes with titles, bold, lists | light | remember why / you picked it |
+| 3 | `links` | Eight real pages: report, PDF, article, video, chart, data | light | every source, / one tap away |
+| 4 | `lists` | Ten lists with tags | light | your research, / in order |
+| 5 | `words` | The 12 words | dark | no account, / just 12 words |
+| 6 | `writing` | Notes being written, with the format bar | light | write it while / it's fresh |
+| 7 | `grid` | Lists as a grid | dark | your market / at a glance |
 
-Invented vault, a recipe of its own (`store`): no real companies and no logos. Funds, gold, bitcoin, a flat by the sea,
-a small coffee roaster that doesn't exist. Icons drawn by code, invented links.
+The robot also takes `gold-notes`, `lists-dark` and `links-dark`, to choose from. «watchlist», «research» and «market» are in the
+captions on purpose: people search for them. Several ASO guides say Apple reads that text for search. Apple hasn't said so.
 
-- ⬜ Demo content (recipe `store`)
-- ⬜ `StoreShots.swift`, run on the iPhone 13
-- ⬜ Workshop with the real captures, then composed with HyperFrames
-- ⬜ Validated and uploaded
+Rights, for if App Review asks (Guidelines 2.3.9 and 5.2.1):
+
+- Logos: Microsoft, Coca-Cola, Sony, Visa, ASML, Bitcoin, Ethereum. Wikimedia Commons lists all seven files as public domain
+  for copyright. They're still trademarks: used small, unchanged, only beside the name of what they identify, never in a caption.
+- Gold photo: public domain, «Gold Ingots on white background», by Szaaman (Commons).
+- iPhone frame: Apple's own (iPhone 17, black), whole and as it is, as its marketing guidelines ask. You accepted its licence. It's in `~/Pictures/Recursos/Marcos iPhone/`, never in the repo.
+- Links: real pages with their real titles and icons, read on 2026-12-27. No posts of people.
+- Left out: Apple's logo, YouTube's (it asks for approval) and NASA's.
+- Bitcoin only as one small row: beside the 12 words the app would look like a wallet (Risks 2).
+- If they're rejected: take the images out of `SandboxStore.core` (the app shows letters instead), take them again, send again.
+
+The pictures and where each one comes from: `~/Pictures/Warket capturas/` (`originales/LICENCIAS.md`), never in the repo.
+
+- ✅ Demo content: recipe `store` (`SandboxStore.swift`), checked on the Mac
+- ✅ `StoreShots.swift`: compiles, safety check passed
+- ✅ Run on the iPhone 13, twice (2026-12-27): ten captures. The first run showed a real bug, now fixed (see Log)
+- ✅ Composition: `store/screenshots/compose/` (HyperFrames). Tried with two lines, seven pictures of 1206 × 2622 each time
+- ✅ Workshop: https://claude.ai/artifact/FguHZuT1Nc98bBSWkprEja (it shows a plain frame: Apple's can't be passed on)
+- ✅ Format (your pick, 2026-12-27): first one on teal, the rest on white, Outfit, centred, logos first, captions of two short lines (`/` marks the second). It's `DEFAULTS` in `shots.js`, so `compose.sh` alone draws it
+- ✅ Two more runs on the iPhone 13: without the status bar, and with a cleaner gold photo (your ask)
+- ✅ Final: seven, 1206 × 2622, no transparency
+- ⬜ Uploaded
 
 ## 5. Build and submit
 
-- ✅ Tested on the iPhone 13, by the robot and by you: `TESTS.md`, 122 of 122 (2026-12-27)
+- ✅ Tested on the iPhone 13, by the robot and by you: `TESTS.md`, 123 of 123 (2026-12-27)
 - ⬜ Archive and upload: `store/publish.sh build`
 - ⬜ TestFlight check
 - ⏳ Review notes: read again against the app on 2026-12-27, all true. Not sent: `store/publish.sh review`
@@ -144,3 +167,5 @@ a small coffee roaster that doesn't exist. Icons drawn by code, invented links.
 - 2026-12-25: `asc validate`: the same 3 blocking (review details, screenshots, build). Test list, test app with invented data and robot (skill `swift-device-test`), run on the iPhone 13: all of the robot's 103 boxes ticked, the other 9 are by hand. Link titles take two lines, and the ✕ of an editor asks before losing changes. Fixed on the way: a tag typed without pressing Add was lost on save, a swipe closed a sheet with unsaved changes, links kept their address instead of the page's title, names cut with the largest text, and a filter that didn't show on its button. No spinners and no pull to refresh any more. Schemes now live in `project.yml`: the App Store build no longer carries test-coverage code (3.3 → 2.6 MB).
 - 2026-12-26: The real app (1.0.0, build 1) is on the iPhone 13 since 2026-12-25, installed only, not opened yet. Fixed: after importing a single list it said "1 lists, 1 assets" (the installed one still does, and so does the website, `src/pages/VaultPage.tsx`). The robot let it through and now reads the whole sentence: its box is open until section 6 runs again.
 - 2026-12-27: Test list finished. The website also says "1 list, 1 asset" now, after an export too (`34bfe36`). Store copy, review notes and support page read again against the app: all true. The demo vault answers with its 11 lists. `store/publish.sh` written: every step rehearses unless it gets `--go`. Nothing sent to Apple, `main` untouched.
+- 2026-12-27: Screenshots prepared: the vault of months of research, real logos and links, and the robot's walk. Mac checks all green, the test app builds and passes the safety check, and nothing of it is in the App Store build. The iPhone wasn't touched. Not committed yet.
+- 2026-12-27: Captures taken on the iPhone 13. They showed that a long list item in the notes was cut with «…» on an asset's page, in the real app too: fixed in `MarkdownText.swift` and seen right in the second run. New box 3.29 for it, passed by the robot the same day. Mac checks green after the fix. The App Store build compiles, with nothing of the test app in it. Workshop made, format chosen, Apple's iPhone 17 frame added and the seven final pictures drawn. Not committed yet.

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capturas de warket</title>
+<meta name="claude:search" content="Taller para elegir cómo quedan las siete capturas de la App Store de warket: textos, orden, tipografía, fondo y pantallas. Enseña las siete a la vez y cómo se ven en los resultados de búsqueda, en claro y en oscuro, y termina en una línea para copiar. Editor de App Store screenshots.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif&family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="shots.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--text:light-dark(#000,#fff);--soft:light-dark(#f1f1f3,#1b1b1e);--grey:light-dark(#66666b,#a0a0a6);--teal:light-dark(#1a8377,#2fb0a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+main{max-width:1240px;margin:auto;padding:40px max(16px,3vw)}
+.top{font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:0 0 10px}
+main>p{margin:0 0 24px;color:var(--grey);max-width:62ch}
+h2{font-size:21px;font-weight:600;letter-spacing:-.02em;margin:56px 0 14px}
+button,input,select{font:inherit;color:inherit}
+button{border:0;border-radius:10px;background:var(--soft);min-height:44px;padding:8px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;margin:24px calc(-1*max(16px,3vw)) 0;padding:4px max(16px,3vw) 16px}
+#strip>div{flex:none;width:clamp(210px,24vw,290px);scroll-snap-align:center;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px light-dark(#0000001a,#ffffff30)}
+.store{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.result{border-radius:22px;padding:18px;background:#fff;color:#000}.result.night{background:#000;color:#fff;box-shadow:0 0 0 1px #ffffff30}
+.app{display:flex;align-items:center;gap:12px;margin-bottom:14px}.app img{width:60px;height:60px;border-radius:14px;box-shadow:0 0 0 1px #00000018}
+.app div{flex:1;line-height:1.3}.app b{display:block;font-weight:600}.app small{font-size:13px;opacity:.6}
+.app span{background:#8883;color:#0a7aff;font-weight:700;font-size:15px;border-radius:15px;padding:4px 17px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three>div{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #8885}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 32px}
+.set>b{display:block;font-weight:500;margin-bottom:8px}
+#words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 16px;margin-top:16px}
+#words label{font-size:14px;color:var(--grey)}
+#words input{display:block;width:100%;margin-top:4px;min-height:44px;border:0;border-radius:10px;background:var(--soft);color:var(--text);padding:8px 12px;font-size:16px}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
+#out{position:fixed;inset:auto 0 0;background:var(--soft);padding:12px max(16px,3vw) max(12px,env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+#out code{flex:1;font:13px/1.35 ui-monospace,monospace;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#out button{background:var(--teal);color:light-dark(#fff,#000);font-weight:600;flex:none}
+</style></head><body>
+<main>
+<h1 class="top">Capturas de warket</h1>
+<p>Elige un punto de partida y retócalo. En los textos, la barra / marca dónde empieza la segunda línea. Al final, copia la línea de abajo y pégamela.</p>
+<div class="row" id="starts"></div>
+<div id="strip" tabindex="0" aria-label="Las siete capturas"></div>
+<h2>Así sale al buscar</h2>
+<div class="store" id="store"></div>
+<h2>Textos</h2>
+<div class="row" id="sets"></div>
+<div id="words"></div>
+<h2>Aspecto</h2>
+<div class="grid" id="controls"></div>
+</main>
+<div id="out"><code id="line"></code><button id="copy">Copiar</button></div>
+<script type="module">
+import { CAPTIONS, DEFAULTS, ORDERS, SHOTS, line, shot } from "./shots.js";
+const $ = (id) => document.getElementById(id);
+const STARTS = {
+  "Tu elección, más redonda": {},
+  "Primera en verde": { ground: "first" },
+  "Todo verde": { ground: "teal" },
+  "Con la letra del logo": { font: "Instrument Serif", weight: 400, size: 5.6, lower: false },
+};
+const CHOICES = {
+  order: ["Qué va primero", { logos: "Los logos", why: "El porqué (oro)", lists: "Las listas" }],
+  ground: ["Fondo", { white: "Blanco", soft: "Gris de la app", first: "Primera en verde", teal: "Verde" }],
+  font: ["Letra", { Outfit: "Outfit", Inter: "Inter", "Instrument Serif": "Instrument Serif" }],
+  gold: ["Pantalla del oro", { gold: "Con la foto", "gold-notes": "Solo las notas" }],
+  lists: ["Listas", { lists: "Claro", "lists-dark": "Oscuro" }],
+  links: ["Enlaces", { links: "Claro", "links-dark": "Oscuro" }],
+  lower: ["Mayúsculas", { true: "todo en minúsculas", false: "Primera en mayúscula" }],
+  align: ["Texto", { center: "Centrado", start: "A la izquierda" }],
+};
+const SETS = { hook: "Con gancho", plain: "Descriptivos", search: "Con palabras que se buscan" };
+const NAMES = { why: "Oro, el porqué", one: "Lista con logos", months: "Tus listas", sources: "Enlaces", words: "12 palabras", writing: "Escribiendo", glance: "Cuadrícula" };
+const fresh = () => ({ ...DEFAULTS, captions: [...DEFAULTS.captions] });
+let style = fresh();
+
+const button = (text, on, act) => { const one = document.createElement("button"); one.textContent = text; one.setAttribute("aria-pressed", on); one.onclick = act; return one; };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const picture = (place) => `<div>${shot(place, { ...style, frame: "plain" }, { screens: "screens", ext: "webp" })}</div>`;
+const result = (night) => `<div class="result${night ? " night" : ""}"><div class="app"><img src="icon.png" alt=""><div><b>warket: Private Watchlist</b><small>Asset notes, no account needed</small></div><span>Get</span></div><div class="three">${[0, 1, 2].map(picture).join("")}</div></div>`;
+
+function pictures() {
+  const at = $("strip").scrollLeft;
+  $("strip").innerHTML = SHOTS.map((_, place) => picture(place)).join("");
+  $("strip").scrollLeft = at;
+  $("store").innerHTML = result(false) + result(true);
+  $("line").textContent = line(style);
+  try { localStorage.setItem("warket-shots-2", JSON.stringify(style)); } catch {}
+}
+function set(change) { style = { ...style, ...change }; draw(); }
+function draw() {
+  $("starts").replaceChildren(...Object.entries(STARTS).map(([name, change]) => {
+    const all = { ...fresh(), ...change, captions: style.captions, order: style.order };
+    return button(name, same(all, style), () => set(all));
+  }));
+  $("sets").replaceChildren(...Object.entries(SETS).map(([key, name]) => button(name, same(CAPTIONS[key], style.captions), () => set({ captions: [...CAPTIONS[key]] }))));
+  $("words").replaceChildren(...ORDERS[style.order].map((key) => {
+    const at = SHOTS.indexOf(key), label = document.createElement("label"), input = document.createElement("input");
+    input.id = `caption-${key}`; input.value = style.captions[at]; input.maxLength = 48;
+    input.oninput = () => { style.captions = style.captions.with(at, input.value); pictures(); };
+    label.append(NAMES[key], input);
+    return label;
+  }));
+  const groups = Object.entries(CHOICES).map(([key, [name, all]]) => {
+    const box = document.createElement("div"), title = document.createElement("b"), row = document.createElement("div");
+    box.className = "set"; row.className = "row"; title.textContent = name;
+    row.append(...Object.entries(all).map(([value, text]) => button(text, String(style[key]) === value, () => set({ [key]: key === "lower" ? value === "true" : value }))));
+    box.append(title, row);
+    return box;
+  });
+  const slides = [["size", "Tamaño", 4, 6, 0.1], ["weight", "Grosor", 400, 800, 100]].map(([key, name, min, max, step]) => {
+    const box = document.createElement("div"), title = document.createElement("b"), input = document.createElement("input");
+    box.className = "set"; Object.assign(input, { type: "range", id: key, min, max, step, value: style[key], ariaLabel: name });
+    title.textContent = `${name}: ${style[key]}`;
+    input.oninput = () => { style[key] = Number(input.value); title.textContent = `${name}: ${style[key]}`; pictures(); };
+    box.append(title, input);
+    return box;
+  });
+  $("controls").replaceChildren(...groups, ...slides);
+  pictures();
+}
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(line(style)); $("copy").textContent = "Copiada"; }
+  catch { getSelection().selectAllChildren($("line")); $("copy").textContent = "Cópiala a mano"; }
+  setTimeout(() => ($("copy").textContent = "Copiar"), 1800);
+};
+const start = (kept) => {
+  let saved = kept;
+  if (!saved?.captions) try { saved = JSON.parse(localStorage.getItem("warket-shots-2")); } catch {}
+  if (saved?.captions?.length === SHOTS.length) style = { ...fresh(), ...saved };
+  draw();
+};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => style);
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+</script>
+</body></html>

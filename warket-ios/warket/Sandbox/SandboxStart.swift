@@ -22,6 +22,8 @@ enum SandboxStart {
     /// Real photos for the App Store screenshots, if the app shows any. They aren't in
     /// the repo: `device-test.sh shots` copies them here from this app's `store.photos`.
     static let storePhotos = URL.documentsDirectory.appendingPathComponent("StorePhotos")
+    /// The App Store pictures go inside an iPhone, without its hour, its signal or its battery.
+    static var isForTheStore: Bool { ProcessInfo.processInfo.environment["SANDBOX_START_OVER"]?.hasPrefix("store") == true }
 
     static func run() {
         // Starting over erases the app's own data: never in the real app.

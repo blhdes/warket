@@ -147,6 +147,7 @@ struct AsyncImage<Content: View>: View {
 @MainActor
 enum SandboxPicture {
     static func draw(_ url: URL) -> UIImage {
+        if let real = SandboxStore.picture(for: url) { return real }
         let name = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "domain" }?.value ?? url.lastPathComponent
         let hue = CGFloat(name.unicodeScalars.reduce(0) { ($0 * 31 + Int($1.value)) % 360 }) / 360
         let size = CGSize(width: 240, height: 240)

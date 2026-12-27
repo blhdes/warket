@@ -37,7 +37,7 @@ server/worker-configuration.d.ts
 server/.migration
 
 # App Store release: personal contact for App Review and build archives stay local.
-# Screenshots are rebuilt by the capture script and Koubou.
+# Screenshots are rebuilt by the robot and HyperFrames.
 store/contact.env
 store/demo-vault.env
 store/build/

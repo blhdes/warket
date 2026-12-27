@@ -15,6 +15,9 @@ struct WarketApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                #if APP_SANDBOX
+                .statusBarHidden(SandboxStart.isForTheStore)
+                #endif
         }
     }
 }

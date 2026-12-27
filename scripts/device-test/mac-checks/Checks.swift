@@ -93,6 +93,7 @@ struct MacChecks {
         check("A tag nobody pressed Add for", TagEditor.adding(" Gold ", to: ["a"]) == ["a", "gold"] && TagEditor.adding("A", to: ["a"]) == ["a"] && TagEditor.adding("  ", to: []) == [])
 
         notes()
+        try await store()
 
         // A toolbar ignores some styles on its menus, and nothing warns about it.
         let styles = [nil, "gold"].map { toolbarStyle(TagFilterMenu(tags: ["gold"], selection: .constant($0))) }
@@ -107,6 +108,29 @@ struct MacChecks {
         check("… and leaves the settings", UserDefaults.standard.string(forKey: "warket.vault_hash") == nil && Session().access != nil)
         UserDefaults.standard.set(false, forKey: "warket.remember")
         check("A key left by a deleted app opens nothing", Session().access == nil && !SandboxWorld.report.hasSavedKey)
+    }
+
+    /// The words the app makes, and the vault of the App Store screenshots.
+    @MainActor
+    static func store() async throws {
+        let words = Set(Wordlist.words)
+        check("The words don't repeat, and there are plenty", words.count == Wordlist.words.count && words.count > 480, "\(words.count)")
+        check("Two made phrases aren't the same", SeedPhrase.generate() != SeedPhrase.generate())
+
+        SandboxWorld.start(from: "storeFirst", isSlow: false, orders: [:])
+        let phrase = SeedPhrase.generate()
+        check("The App Store's words are the app's own", phrase == SandboxStore.phrase && phrase.split(separator: " ").count == 12 && phrase.split(separator: " ").allSatisfy { words.contains(String($0)) })
+
+        SandboxWorld.start(from: "store", isSlow: false, orders: [:])
+        guard let access = Session().access else { return check("«store» is signed in", false) }
+        let mine = VaultRepository(access: access), lists = try await mine.fetchLists()
+        check("The App Store's vault: ten lists, with their counts", lists.map(\.assetCount) == [9, 12, 14, 5, 4, 11, 8, 9, 3, 7], "\(lists.map(\.assetCount))")
+        let core = try await mine.fetchAssets(listId: lists[0].list.id)
+        check("… every summary fits", core.allSatisfy { !$0.summary.isEmpty && $0.summary.count <= Asset.summaryLimit })
+        check("… its notes can be edited with their format", core.filter { !$0.description.isEmpty }.map { NoteFormat.canEdit($0.description) } == [true, true])
+        let links = core.flatMap(\.resources)
+        check("… and its links open", links.count == 8 && links.allSatisfy { URL(string: $0.url)?.isWebLink == true && !$0.title.isEmpty && !$0.favicon.isEmpty })
+        SandboxWorld.start(from: "normal", isSlow: false, orders: [:])
     }
 
     /// What becomes of a button in a toolbar, without showing it.
