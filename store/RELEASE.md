@@ -6,19 +6,18 @@
 > This is audit plan Session 9. The plan (`.claude/plans/audit-plan.md`, local only) adds Session 8b, a new
 > logo and Icon Composer icon, between phase 3 and phase 4 here.
 
-## Next session (saved 2026-12-27): the whole release
+## Next session (saved 2026-12-27): waiting for App Review
 
-The app is finished and tested: `TESTS.md` 123 of 123, on branch `feat/warket-pruebas`, pushed. In this order, each
-step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sends.
+1.0.0 (1) was sent for review on 2026-12-27, from commit `38e6b20`. The release is manual: once approved, it goes out when
+you say. To see how it's going: `asc versions view --version-id 06462626-b774-4560-a00e-e8a13f49e4fe`.
 
 1. ✅ **Screenshots and Spanish.** Texts and seven pictures in en-US, es-ES and es-MX, all in the listing (2026-12-27, your OK).
 2. ✅ **`main`.** Merged and the website published, with privacy and support pages (2026-12-27, your OK).
-3. ⏳ **App Privacy.** You asked Claude to press Publicar (2026-12-27). Chrome's session in App Store Connect had expired:
-   👉 you sign in, and Claude checks the answers and publishes. https://appstoreconnect.apple.com/apps/6834424963/appPrivacy
+3. ✅ **App Privacy.** Checked and published by Claude in Chrome, at your request (2026-12-27).
 4. ✅ `store/publish.sh review --go`: contact, notes and manual release, sent (2026-12-27, your OK).
 5. ✅ `store/publish.sh shots --go`: done with step 1
-6. ⬜ `store/publish.sh build`, and then with `--go`: archive, check, upload. Install it from TestFlight and open it once.
-7. ⬜ `store/publish.sh check` has to come back without errors. Then `store/publish.sh submit --go`.
+6. ✅ `store/publish.sh build --go`: 1.0.0 (1) uploaded and valid. Without TestFlight, your decision: the robot and you had tested it.
+7. ✅ `store/publish.sh check`: 0 errors. `store/publish.sh submit --go`: sent.
 8. ⬜ Approved: you say when, and `asc versions release --version-id 06462626-b774-4560-a00e-e8a13f49e4fe --confirm`.
 
 ## Quick reference
@@ -88,8 +87,8 @@ step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sen
 - ✅ Metadata pushed with `asc metadata apply` (your OK, 2026-11-13): subtitle, description, keywords, promotional text, support and privacy URLs. A dry run afterwards shows 0 changes. To change: edit `store/metadata/`, then the same command
 - ✅ Category Productivity + Finance, price Free (your OK, 2026-11-13)
 - ✅ Availability: every country except China mainland (ICP filing), copyright `2026 Alejandro Gómez Urrea`, content rights "does not use third-party content", age rating all none (4+). Sent with `asc`, your OK (2026-11-13)
-- ⏳ App Privacy answered in Chrome (your OK): Other User Content, not linked to you, App Functionality, no tracking. Saved, NOT published. 👉 You press Publicar on the App Privacy page: its confirmation is your statement that the answers are accurate
-- ⏳ App Review details (contact from `store/contact.env`, notes in `store/review-notes.txt`, demo vault). Demo vault created 2026-11-18 on the live server from `warket-seed-data.json` (11 lists, 62 assets), with your OK; its 12 words and share key are in `store/demo-vault.env` (gitignored). Viewer checked: read works, writes answer 403
+- ✅ App Privacy published (2026-12-27): Other User Content, not linked to you, App Functionality, no tracking
+- ✅ App Review details sent 2026-12-27 (contact from `store/contact.env`, notes in `store/review-notes.txt`, demo vault). Demo vault created 2026-11-18 on the live server from `warket-seed-data.json` (11 lists, 62 assets), with your OK; its 12 words and share key are in `store/demo-vault.env` (gitignored). Viewer checked: read works, writes answer 403
 
 ## 4. Screenshots
 
@@ -139,10 +138,10 @@ The pictures and where each one comes from: `~/Pictures/Warket capturas/` (`orig
 ## 5. Build and submit
 
 - ✅ Tested on the iPhone 13, by the robot and by you: `TESTS.md`, 123 of 123 (2026-12-27)
-- ⬜ Archive and upload: `store/publish.sh build`
-- ⬜ TestFlight check
-- ⏳ Review notes: read again against the app on 2026-12-27, all true. Not sent: `store/publish.sh review`
-- ⬜ Submitted
+- ✅ Archive and upload: `store/publish.sh build` (1.0.0 (1), 2026-12-27)
+- ✅ TestFlight: skipped, your decision (2026-12-27)
+- ⏳ Review notes: read again against the app on 2026-12-27, all true. Sent the same day
+- ✅ Submitted: 2026-12-27, waiting for review, manual release
 - ⬜ Released
 
 ## Risks and open questions
@@ -174,3 +173,4 @@ The pictures and where each one comes from: `~/Pictures/Warket capturas/` (`orig
 - 2026-12-27: Sent with your OK: Spanish texts (es-ES and es-MX, no changes left) and their 14 pictures, all complete. `asc validate`: 2 blocking left, the App Review details and the build.
 - 2026-12-27: Merged into `main` with your OK and the website published: privacy (27 December 2026), support, new logo and the 496-word generator, checked live. README: how to write lists as JSON and import them. An import only adds: it doesn't update what's there.
 - 2026-12-27: App Review details sent with your OK, manual release on. Apple asked for a demo user and password: `demoAccountRequired` is false now (warket has no accounts; the share key is in the notes), and `publish.sh` sends it. `asc validate`: 1 blocking left, the build.
+- 2026-12-27: App Privacy published, 1.0.0 (1) uploaded and **sent for review** with your OK, without TestFlight. State: waiting for review. If Apple turns it down over the logos in the screenshots, the plan is in "4. Screenshots".
