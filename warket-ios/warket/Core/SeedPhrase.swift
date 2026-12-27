@@ -21,7 +21,11 @@ enum SeedPhrase {
 
     /// Generate a random 12-word phrase from the curated `Wordlist`.
     static func generate() -> String {
-        (0..<12).map { _ in Wordlist.words.randomElement()! }.joined(separator: " ")
+        // Only in the test app: the App Store screenshots always show the same words.
+        #if APP_SANDBOX
+        if let phrase = SandboxWorld.nextPhrase { return phrase }
+        #endif
+        return (0..<12).map { _ in Wordlist.words.randomElement()! }.joined(separator: " ")
     }
 
     /// Normalize like the JS version: lowercase -> trim -> collapse whitespace runs.

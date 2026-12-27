@@ -110,6 +110,19 @@ final class S03_Assets: SandboxCase {
         check("C3.5", "250 characters are saved, or 249 if the last one is a space", (249...250).contains(long?.summary.count ?? 0), "\(long?.summary.count ?? 0)")
     }
 
+    func test10_longPoints() throws {
+        covers("C3.29")
+        try open()
+        try waitForLists()
+        try openAsset("Coca-Cola", in: "Dividend ideas for when I retire and need a quiet monthly income")
+        // A cut text still says all its words to the robot, but it's only one line tall.
+        for (short, long) in [("Short", "Long enough"), ("Brief", "Just as long")] {
+            let one = try need(app.staticTexts[short].firstMatch, "«\(short)»").frame.height
+            let two = try need(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", long)).firstMatch, "«\(long)…»").frame.height
+            check("C3.29", "«\(long)…» takes more than one line", two > one * 1.7, "\(Int(two)) points against \(Int(one))")
+        }
+    }
+
     func test3_editFromPage() throws {
         covers("C3.9", "C3.10", "C3.17", "C3.24")
         try open()

@@ -7,7 +7,8 @@ import Foundation
 ///
 /// Recipes: `normal` (signed in, a full vault), `empty` (signed in, nothing in it), `first`
 /// (just installed), `legacy` (a build from before 1.0 left its key in the settings) and
-/// `reinstalled` (the app was deleted, and its key is still in the Keychain).
+/// `reinstalled` (the app was deleted, and its key is still in the Keychain). And the two of the
+/// App Store screenshots, `store` and `storeFirst` (`SandboxStore`).
 ///
 /// Orders, at launch (`SANDBOX_NET`) or while the app is away: `offline`, `online`, `readOnlyNet`
 /// (it reads, but nothing can be saved) and `offlineAWhile` (fifteen seconds).
@@ -45,6 +46,8 @@ enum SandboxWorld {
     // MARK: - Starting
 
     private(set) static var isSlow = false
+    /// The words the app makes, when they can't be any others.
+    nonisolated(unsafe) private(set) static var nextPhrase: String?
     private static var hasAnswered = false
 
     /// How long the internet takes to answer. The robot starts looking some seconds after the
@@ -59,15 +62,21 @@ enum SandboxWorld {
 
     static func start(from recipe: String?, isSlow: Bool, orders: [String: String]) {
         self.isSlow = isSlow
+        nextPhrase = recipe == "storeFirst" ? SandboxStore.phrase : nil
         report = Report(recipe: recipe ?? "last time")
         if let order = orders["SANDBOX_NET"] { meanwhile(order) }
 
         let own = hash(phrase)
         if let recipe {
-            SandboxServer.vaults = [own: recipe == "empty" ? .init() : fullVault(), hash(friendPhrase): friendVault()]
+            let mine = switch recipe {
+            case "empty": SandboxServer.Vault()
+            case "store": SandboxStore.vault()
+            default: fullVault()
+            }
+            SandboxServer.vaults = [own: mine, hash(friendPhrase): friendVault()]
             switch recipe {
-            case "first": break
-            case "normal", "empty":
+            case "first", "storeFirst": break
+            case "normal", "empty", "store":
                 UserDefaults.standard.set(true, forKey: "warket.remember")
                 SandboxKeychain.save(own, for: "vault_hash")
             case "legacy":
@@ -157,7 +166,15 @@ enum SandboxWorld {
         vault.asset(crypto, "Ethereum", "ETH", "", notes: "[The long story of how it all started, told by the people who were there that winter and by many more who only wish they had been](https://story.example.com)", tags: ["coin", "platform"])
 
         let income = vault.list("Dividend ideas for when I retire and need a quiet monthly income", ["income", "stocks", "europe", "long"])
-        vault.asset(income, "Coca-Cola", "KO", "Sugar and patience.", tags: ["food"])
+        vault.asset(
+            income, "Coca-Cola", "KO", "Sugar and patience.", notes: """
+            - Short
+            - Long enough that no iPhone can fit it in one line of its notes
+
+            1. Brief
+            2. Just as long as the other one, so that it needs a second line too
+            """, tags: ["food"]
+        )
 
         _ = vault.list("Empty one", [])
 

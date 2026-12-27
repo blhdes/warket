@@ -74,6 +74,7 @@ Las casillas no se mueven ni se borran, y las nuevas van al final de su sección
 - [x] 🤖 Al tocar un enlace dentro de las notas que se editan, no se abre
 - [x] 🤖 Con el dedo sobre las notas, la hoja también sube y baja
 - [x] 🤖 Con el teclado abierto, la línea que se escribe queda por encima de la barra
+- [x] 🤖 En la ficha, un punto largo de una lista se lee entero, sin «…»
 
 ## 4. Enlaces
 

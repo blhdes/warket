@@ -35,7 +35,8 @@ struct MarkdownText: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("•").foregroundStyle(.secondary)
-                        Text(inline(item))
+                        // Without it a long one is cut with «…» inside a List (seen on an iPhone, 2026-12-27).
+                        Text(inline(item)).fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.body)
                 }
@@ -48,7 +49,7 @@ struct MarkdownText: View {
                         Text("\(idx + 1).")
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
-                        Text(inline(item))
+                        Text(inline(item)).fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.body)
                 }
