@@ -12,11 +12,10 @@ The app is finished and tested: `TESTS.md` 123 of 123, on branch `feat/warket-pr
 step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sends.
 
 1. ✅ **Screenshots and Spanish.** Texts and seven pictures in en-US, es-ES and es-MX, all in the listing (2026-12-27, your OK).
-2. ⬜ **`main`.** Put the day in "Effective" (`public/privacy.html`), merge and push. It goes in without conflicts, and it
-   publishes the website: new logo, privacy and support pages.
+2. ✅ **`main`.** Merged and the website published, with privacy and support pages (2026-12-27, your OK).
 3. 👉 **App Privacy.** You press Publicar: https://appstoreconnect.apple.com/apps/6834424963/appPrivacy
 4. ⬜ `store/publish.sh review --go`: contact, notes and manual release. Apple has "release on its own after approval" now.
-5. ⬜ `store/publish.sh shots --go`
+5. ✅ `store/publish.sh shots --go`: done with step 1
 6. ⬜ `store/publish.sh build`, and then with `--go`: archive, check, upload. Install it from TestFlight and open it once.
 7. ⬜ `store/publish.sh check` has to come back without errors. Then `store/publish.sh submit --go`.
 8. ⬜ Approved: you say when, and `asc versions release --version-id 06462626-b774-4560-a00e-e8a13f49e4fe --confirm`.
