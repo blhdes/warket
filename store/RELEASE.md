@@ -11,8 +11,7 @@
 The app is finished and tested: `TESTS.md` 123 of 123, on branch `feat/warket-pruebas`, pushed. In this order, each
 step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sends.
 
-1. ⏳ **Screenshots.** The seven are made (2026-12-27), in `store/screenshots/final/en-US/iphone/`. With your yes,
-   `store/publish.sh shots --go` uploads them.
+1. ✅ **Screenshots and Spanish.** Texts and seven pictures in en-US, es-ES and es-MX, all in the listing (2026-12-27, your OK).
 2. ⬜ **`main`.** Put the day in "Effective" (`public/privacy.html`), merge and push. It goes in without conflicts, and it
    publishes the website: new logo, privacy and support pages.
 3. 👉 **App Privacy.** You press Publicar: https://appstoreconnect.apple.com/apps/6834424963/appPrivacy
@@ -34,7 +33,7 @@ step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sen
 | Team | `56BK7T2JG7` (same as VILLE) |
 | `asc` profile | `Ale` (the team key VILLE uses, `asc auth status --validate` → works) |
 | Primary language | English (U.S.). The app is English only (no String Catalog) |
-| Listing locales | en-US only (your pick, 2026-11-13) |
+| Listing locales | en-US, plus es-ES and es-MX (your pick, 2026-12-27) |
 | Devices / orientation | iPhone only, portrait |
 | Minimum iOS | 26.0 |
 | Version (build) | 1.0.0 (1) |
@@ -61,6 +60,7 @@ step with your yes. `store/publish.sh <step>` only rehearses; with `--go` it sen
 - 2026-11-13: Store version `1.0.0`, the same as `MARKETING_VERSION` (Apple created it as 1.0; renamed with your OK).
 - 2026-11-13: Store name `warket: Private Watchlist`, English listing only (the app is English only). Your picks.
 - 2026-11-13: Public contact on the support and privacy pages: your personal Gmail, as for VILLE (your choice, knowing it's public). App Review contact copied from VILLE into `store/contact.env` (gitignored).
+- 2026-12-27: The listing in Spanish too (your ask). The app is still in English, and the Spanish description says so. es-MX is also read by the U.S. store's search.
 - 2026-12-27: Real logos in the screenshots, few and small, and real links (your pick, knowing Apple may refuse them). See "4. Screenshots".
 - 2026-12-27: 38 unpleasant words taken out of the generator of the 12 words (abuse, bastard, beheaded…), in the app and the website: 496 are left (107 bits). Vaults that exist aren't affected: any 12 words still open theirs.
 - 2026-11-13: The pages load no web fonts and no scripts, so opening the privacy policy contacts nobody but Vercel.
@@ -133,7 +133,8 @@ The pictures and where each one comes from: `~/Pictures/Warket capturas/` (`orig
 - ✅ Format (your pick, 2026-12-27): first one on teal, the rest on white, Outfit, centred, logos first, captions of two short lines (`/` marks the second). It's `DEFAULTS` in `shots.js`, so `compose.sh` alone draws it
 - ✅ Two more runs on the iPhone 13: without the status bar, and with a cleaner gold photo (your ask)
 - ✅ Final: seven, 1206 × 2622, no transparency
-- ⬜ Uploaded
+- ✅ Uploaded in en-US: 7 of 7 (2026-12-27, your OK)
+- ✅ Spanish: same screens (the app is in English), captions in Spanish. Uploaded in es-ES and es-MX, 7 of 7 each (2026-12-27, your OK)
 
 ## 5. Build and submit
 
@@ -169,3 +170,5 @@ The pictures and where each one comes from: `~/Pictures/Warket capturas/` (`orig
 - 2026-12-27: Test list finished. The website also says "1 list, 1 asset" now, after an export too (`34bfe36`). Store copy, review notes and support page read again against the app: all true. The demo vault answers with its 11 lists. `store/publish.sh` written: every step rehearses unless it gets `--go`. Nothing sent to Apple, `main` untouched.
 - 2026-12-27: Screenshots prepared: the vault of months of research, real logos and links, and the robot's walk. Mac checks all green, the test app builds and passes the safety check, and nothing of it is in the App Store build. The iPhone wasn't touched. Not committed yet.
 - 2026-12-27: Captures taken on the iPhone 13. They showed that a long list item in the notes was cut with «…» on an asset's page, in the real app too: fixed in `MarkdownText.swift` and seen right in the second run. New box 3.29 for it, passed by the robot the same day. Mac checks green after the fix. The App Store build compiles, with nothing of the test app in it. Workshop made, format chosen, Apple's iPhone 17 frame added and the seven final pictures drawn. Not committed yet.
+- 2026-12-27: Committed and pushed (`78da1ab`, `bc4c4a6`, `548c2bd`). English pictures uploaded, 7 of 7 complete. Spanish texts and pictures made for es-ES and es-MX, not sent. The texts are rehearsed. The pictures can't be until the texts create each language.
+- 2026-12-27: Sent with your OK: Spanish texts (es-ES and es-MX, no changes left) and their 14 pictures, all complete. `asc validate`: 2 blocking left, the App Review details and the build.

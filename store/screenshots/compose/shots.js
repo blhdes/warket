@@ -1,7 +1,6 @@
 // What goes around each screen in the App Store pictures. The workshop and the pictures
 // themselves are drawn with this same file, so what's chosen there is what comes out.
 
-export const LANG = "en-US";
 const SCREEN = { w: 1170, h: 2532 };         // an iPhone 13's
 export const CANVAS = { w: 1206, h: 2622 };  // what the App Store asks for
 
@@ -32,6 +31,15 @@ export const CAPTIONS = {
   search: ["notes on every / investment", "your private / watchlist", "your market / research", "reports, data / and articles", "private, with / no account", "an investing / journal", "stock ideas / at a glance"],
 };
 
+// The other languages of the listing. The app is only in English, so its screens are the same
+// everywhere: only what's written over them changes. In the order of SHOTS too.
+const spanish = ["recuerda por qué / lo elegiste", "una sola lista / para todo", "tus ideas, / en orden", "cada fuente, / a un toque", "sin cuenta, / solo 12 palabras", "apúntalo / en caliente", "tu mercado, / de un vistazo"];
+export const LOCALES = {
+  "en-US": {},
+  "es-ES": { captions: spanish },
+  "es-MX": { captions: spanish.with(5, "apúntalo / al momento") },
+};
+
 // Letter spacing that suits each typeface at this size, in em.
 export const FONTS = { Outfit: -0.02, Inter: -0.035, "Instrument Serif": -0.015 };
 
@@ -51,7 +59,7 @@ export const files = (style) => ORDERS[style.order].map((shot) => screenOf(shot,
 const SPACE = { top: 0.042, middle: 0.03, bottom: 0.036 };
 
 // One picture, by its place. `screens` is the folder with the captures.
-export function shot(place, style, { screens, frames = "frames", ext = "png" }) {
+export function shot(place, style, { screens, frames = "frames", ext = "png", lang = "en" }) {
   const key = ORDERS[style.order][place], file = screenOf(key, style), frame = FRAMES[style.frame];
   const { w: W, h: H } = CANVAS;
   // Always room for two lines, so the iPhone is in the same place in the seven.
@@ -59,14 +67,14 @@ export function shot(place, style, { screens, frames = "frames", ext = "png" }) 
   const tall = 1 - SPACE.top - caption - SPACE.middle - SPACE.bottom;
   const wide = (tall * H * frame.w) / frame.h / W;
   const words = style.captions[SHOTS.indexOf(key)];
-  const said = style.lower ? words.toLocaleLowerCase("en") : words.charAt(0).toUpperCase() + words.slice(1);
+  const said = style.lower ? words.toLocaleLowerCase(lang) : words.charAt(0).toUpperCase() + words.slice(1);
   const ground = style.ground === "first" ? (place === 0 ? "teal" : "white") : style.ground;
   // An iPhone 13's screen is a touch shorter than the 17's: it stands on the bottom, unstretched,
   // and what's missing over it (4 points, plain ground) is its own first row, by a second copy.
   const screen = `left:${part(frame.x / frame.w)};top:${part(frame.y / frame.h)};width:${part(frame.sw / frame.w)};height:${part(frame.sh / frame.h)};border-radius:${part(frame.round)} / ${part((frame.round * frame.sw) / frame.sh)}`;
   return `<section class="shot" data-ground="${ground}" data-align="${style.align}"` +
     ` style="--size:${style.size};--weight:${style.weight};--font:'${style.font}';--spacing:${FONTS[style.font]}em">` +
-    `<h1 lang="en" style="top:${part(SPACE.top)};height:${part(caption)};--side:${part(Math.max(0.055, (1 - wide) / 2 + 0.01))}"><span>${said.split("/").map((line) => safe(line.trim())).join("<br>")}</span></h1>` +
+    `<h1 lang="${lang}" style="top:${part(SPACE.top)};height:${part(caption)};--side:${part(Math.max(0.055, (1 - wide) / 2 + 0.01))}"><span>${said.split("/").map((line) => safe(line.trim())).join("<br>")}</span></h1>` +
     `<div class="phone" data-frame="${style.frame}" style="top:${part(1 - SPACE.bottom - tall)};height:${part(tall)};width:${part(wide)}">` +
     `<div class="screen" style="${screen}"><img src="${screens}/${file}.${ext}" alt="" class="under"><img src="${screens}/${file}.${ext}" alt=""></div>` +
     (frame.file ? `<img class="frame" src="${frames}/${frame.file}" alt="">` : "") + `</div></section>`;

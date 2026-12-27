@@ -4,7 +4,7 @@
 #   store/publish.sh check            # what Apple still misses. Only reads
 #   store/publish.sh texts            # name, description, keywords…
 #   store/publish.sh review           # contact and notes for App Review, and manual release
-#   store/publish.sh shots            # store/screenshots/final/en-US/
+#   store/publish.sh shots            # store/screenshots/final/, in every language, or only in one: shots es-ES --go
 #   store/publish.sh build            # archives and checks it on this Mac
 #   store/publish.sh submit           # sends the version for review
 #
@@ -20,9 +20,14 @@ versionID=06462626-b774-4560-a00e-e8a13f49e4fe
 archive=store/build/warket.xcarchive
 
 stop() { echo "publish.sh: $1" >&2; exit 1; }
-step="${1:-}"; go=""
-[ "${2:-}" = "--go" ] && go=1
-[ -z "${2:-}" ] || [ -n "$go" ] || stop "I don't know «$2»"
+step="${1:-}"; go=""; only=""
+for word in "${@:2}"; do
+  case "$word" in
+    --go) go=1 ;;
+    [a-z][a-z]-[A-Z][A-Z]) [ "$step" = shots ] || stop "only shots takes a language"; only="$word" ;;
+    *) stop "I don't know «$word»" ;;
+  esac
+done
 buildNumber="$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"*\([0-9]*\)"*.*/\1/p' warket-ios/project.yml | head -1)"
 
 case "$step" in
@@ -50,14 +55,20 @@ case "$step" in
     echo "Sent." ;;
 
   shots)
-    folder=store/screenshots/final/en-US/iphone
-    [ -d "$folder" ] || stop "there are no pictures yet in $folder"
-    for picture in "$folder"/*.png; do
-      seen="$(magick identify -format '%wx%h %[opaque]' "$picture")"
-      [ "$seen" = "1206x2622 True" ] || stop "$(basename "$picture") is $seen: it has to be 1206x2622, without transparency (True)"
-    done
     if [ -n "$go" ]; then how=(--replace --confirm); else how=(--replace --dry-run); fi
-    asc screenshots upload --app "$app" --version "$version" --locale en-US --path "$folder" --device-type IPHONE_61 "${how[@]}" ;;
+    folders=(store/screenshots/final/${only:-*}/iphone)
+    for folder in "${folders[@]}"; do
+      [ -d "$folder" ] || stop "there are no pictures yet in $folder"
+      for picture in "$folder"/*.png; do
+        seen="$(magick identify -format '%wx%h %[opaque]' "$picture")"
+        [ "$seen" = "1206x2622 True" ] || stop "$picture is $seen: it has to be 1206x2622, without transparency (True)"
+      done
+    done
+    # A language needs its texts sent first: that's what creates it in the listing.
+    for folder in "${folders[@]}"; do
+      locale="$(basename "$(dirname "$folder")")"
+      asc screenshots upload --app "$app" --version "$version" --locale "$locale" --path "$folder" --device-type IPHONE_61 "${how[@]}"
+    done ;;
 
   build)
     [ -z "$(git status --porcelain)" ] || stop "there are changes that aren't committed"
